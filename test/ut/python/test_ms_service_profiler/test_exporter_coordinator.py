@@ -15,6 +15,7 @@
 # -------------------------------------------------------------------------
 
 import pytest
+import sqlite3
 import pandas as pd
 from unittest.mock import patch, MagicMock
 from ms_service_profiler.exporters.exporter_coordinator import ExporterCoordinator
@@ -26,6 +27,44 @@ def reset_singleton():
 
 
 class TestExporterCoordinator:
+    def test_coordinator_view_quotes_values_and_uses_safe_aliases(self):
+        stats = pd.DataFrame(
+            [
+                {"node_type": "prefill", "address": "10.0.0.1:8000"},
+                {"node_type": "prefill", "address": "10.0.0.2:8000"},
+            ]
+        )
+        sql = ExporterCoordinator.generate_coordinator_view_sql(stats, "Coordinator_curve")
+
+        connection = sqlite3.connect(":memory:")
+        connection.execute("CREATE TABLE coordinator(time TEXT, address TEXT, node_type TEXT, add_count INTEGER)")
+        connection.executemany(
+            "INSERT INTO coordinator VALUES (?, ?, ?, ?)",
+            [("t1", "10.0.0.1:8000", "prefill", 1), ("t1", "10.0.0.2:8000", "prefill", 5)],
+        )
+        connection.execute("CREATE TABLE secret(value TEXT)")
+        connection.execute("INSERT INTO secret VALUES ('TOPSECRET')")
+        connection.execute(sql)
+
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(Coordinator_curve)")]
+        values = connection.execute("SELECT * FROM Coordinator_curve").fetchone()
+        assert columns == ["time", "prefill_1", "prefill_2"]
+        assert values == ("t1", 1, 5)
+        assert "secret" not in sql
+
+    def test_coordinator_view_rejects_invalid_address_and_view_name(self):
+        stats = pd.DataFrame(
+            [
+                {"node_type": "prefill", "address": "x' OR '1'='1"},
+            ]
+        )
+
+        sql = ExporterCoordinator.generate_coordinator_view_sql(stats)
+        assert "x' OR '1'='1" not in sql
+        assert "prefill_" not in sql
+        with pytest.raises(ValueError):
+            ExporterCoordinator.generate_coordinator_view_sql(stats, 'curve"; DROP TABLE coordinator;--')
+
     @patch("ms_service_profiler.exporters.exporter_coordinator.write_result_to_db")
     @patch("ms_service_profiler.exporters.exporter_coordinator.write_result_to_csv")
     def test_full_flow(self, mock_csv, mock_db):

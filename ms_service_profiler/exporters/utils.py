@@ -20,7 +20,7 @@ import sqlite3
 import argparse
 from pathlib import Path
 import multiprocessing
-from typing import List, Dict, Any, Optional
+from typing import Dict, Optional
 
 from pydantic import BaseModel, validator
 import pandas as pd
@@ -37,6 +37,20 @@ CSV_BLACK_LIST = r'^[＋－＝％＠\+\-=%@]|;[＋－＝％＠\+\-=%@]'
 MAX_ITERATIONS = 10000
 
 
+def quote_sqlite_identifier(identifier):
+    """Quote a SQLite identifier (table, view, or column name)."""
+    if not isinstance(identifier, str) or not identifier:
+        raise ValueError("SQLite identifiers must be non-empty strings")
+    return '"' + identifier.replace('"', '""') + '"'
+
+
+def quote_sqlite_literal(value):
+    """Quote a SQLite string literal."""
+    if not isinstance(value, str):
+        raise ValueError("SQLite string literals must be strings")
+    return "'" + value.replace("'", "''") + "'"
+
+
 CURVE_VIEW_NAME_LIST_COMPETITION = {
     # 折线图原始表名: 视图名称
     'batch': 'Batch_Size_curve',
@@ -44,8 +58,8 @@ CURVE_VIEW_NAME_LIST_COMPETITION = {
     'prefill_gen_speed': 'Prefill_Generate_Speed_Latency_curve',
     'req_latency': 'Request_Latency_curve',
     'decode_gen_speed': 'Decode_Generate_Speed_Latency_curve',
-    'first_token_latency': 'First_Token_Latency_curve',
-    'request_status': 'Request_Status_curve'
+    'first_token_latency': 'First_Token_Latency_curve',  # nosec B105: view name, not a credential
+    'request_status': 'Request_Status_curve',
 }
 
 CURVE_VIEW_NAME_LIST_COMPETITION_VLLM = {
@@ -53,7 +67,7 @@ CURVE_VIEW_NAME_LIST_COMPETITION_VLLM = {
     'batch': 'Batch_Size_curve',
     'kvcache': 'Kvcache_Usage_Percent_curve',
     'req_latency': 'Request_Latency_curve',
-    'first_token_latency': 'First_Token_Latency_curve',
+    'first_token_latency': 'First_Token_Latency_curve',  # nosec B105: view name, not a credential
 }
 
 
@@ -65,7 +79,7 @@ INSIGHT_TABLE_OPERATIONS = {
         """,
         'update_sql': """
             INSERT INTO data_table (name, view_name) VALUES (?,?);
-        """
+        """,
     },
     'translate': {
         'create_sql': """
@@ -73,14 +87,15 @@ INSIGHT_TABLE_OPERATIONS = {
         """,
         'update_sql': """
             INSERT INTO translate (key, value_en, value_zh) VALUES (?,?,?);
-        """
-    }
+        """,
+    },
 }
 
 
 class TableConfig(BaseModel):
     """单个表的配置信息"""
-    table_name: str   # 数据库表名
+
+    table_name: str  # 数据库表名
     create_view: bool = False  # 是否需要创建视图
     view_name: Optional[str] = None  # 视图名称（如果需要创建视图）
     view_rename_cols: Optional[Dict[str, str]] = None  # 列重命名映射（如果需要创建视图）
@@ -93,11 +108,11 @@ class TableConfig(BaseModel):
         if values.get('create_view') and not v:
             raise ValueError('view_name is required when create_view is True')
         return v
-    
+
     # 验证逻辑：提供重命名但无需创建视图，则告警提示
     @classmethod
     @validator('create_view')
-    def validate_view_name(cls, v, values):
+    def validate_create_view(cls, v, values):
         if values.get('view_rename_cols') and not v:
             logger.warning('The view_rename_cols will not take effect because create_view is not True.')
         return v
@@ -105,8 +120,9 @@ class TableConfig(BaseModel):
 
 class CurveViewConfig(BaseModel):
     """视图配置信息"""
-    view_name: str    # 视图名称
-    sql: str          # 创建视图的SQL语句
+
+    view_name: str  # 视图名称
+    sql: str  # 创建视图的SQL语句
     description: Dict[str, str]  # 中英文说明
 
 
@@ -120,7 +136,7 @@ class ColumnConst:
     NAME_COLUMN = 'name'
     STATUS_COLUMN = 'status'
     QUEUESIZE_COLUMN = 'QueueSize='
-    FINISHED_COLUMN = "FINISHED+" # vllm数据特有
+    FINISHED_COLUMN = "FINISHED+"  # vllm数据特有
     START_DATETIME_COLUMN = "start_datetime"
     SCOPE_QUEUE_NAME_COLUMN = "scope#QueueName"
 
@@ -145,27 +161,29 @@ def write_result_to_csv(df, output, csv_name, rename_col):
 
 
 def create_view_with_renamed_column(cursor, table_name, view_name, rename_cols):
+    quoted_table = quote_sqlite_identifier(table_name)
+    quoted_view = quote_sqlite_identifier(view_name)
     # 获取所有列名
-    cursor.execute(f"PRAGMA table_info({table_name})")
+    cursor.execute(f"PRAGMA table_info({quoted_table})")
     columns = [column[1] for column in cursor.fetchall()]  # 第2个元素是列名
 
     # 构建SELECT部分，重命名指定列
     select_parts = []
     for col in columns:
         if col in rename_cols:
-            select_parts.append(f'"{col}" AS "{rename_cols[col]}"')
+            select_parts.append(f'{quote_sqlite_identifier(col)} AS {quote_sqlite_identifier(rename_cols[col])}')
         else:
-            select_parts.append(f'"{col}"')
+            select_parts.append(quote_sqlite_identifier(col))
 
     select_clause = ", ".join(select_parts)
 
     # 创建视图
-    create_view_sql = f"""
-    CREATE VIEW {view_name} AS
-    SELECT {select_clause}
-    FROM {table_name}
-    """
-    cursor.execute(f"DROP VIEW IF EXISTS {view_name};")
+    create_view_sql = (
+        f"CREATE VIEW {quoted_view} AS\n"  # nosec B608: identifiers are quoted above
+        f"SELECT {select_clause}\n"
+        f"FROM {quoted_table}"
+    )
+    cursor.execute(f"DROP VIEW IF EXISTS {quoted_view};")
     cursor.execute(create_view_sql)
 
 
@@ -211,16 +229,19 @@ def create_views_with_sqls(cursor, view_configs):
         view_configs = [view_configs]
 
     for config in view_configs:
-        cursor.execute(f"DROP VIEW IF EXISTS {config.view_name};")
+        cursor.execute(f"DROP VIEW IF EXISTS {quote_sqlite_identifier(config.view_name)};")
         cursor.execute(config.sql)
-        cursor.execute(INSIGHT_TABLE_OPERATIONS['translate']['update_sql'],
-            (config.view_name, config.description['en'], config.description['zh']))
+        cursor.execute(
+            INSIGHT_TABLE_OPERATIONS['translate']['update_sql'],
+            (config.view_name, config.description['en'], config.description['zh']),
+        )
 
 
 def create_views_with_table_name(cursor, table_config: TableConfig):
     if table_config.create_view:
-        create_view_with_renamed_column(cursor, table_config.table_name,
-            table_config.view_name, table_config.view_rename_cols)
+        create_view_with_renamed_column(
+            cursor, table_config.table_name, table_config.view_name, table_config.view_rename_cols
+        )
 
 
 def create_sqlite_views(table_config: TableConfig, view_configs):
@@ -273,16 +294,17 @@ def add_record_to_data_table(table_config: TableConfig, conn):
         cursor = conn.cursor()
         view_name = table_config.view_name
         cursor.execute(INSIGHT_TABLE_OPERATIONS['data_table']['update_sql'], (view_name, view_name))
-        cursor.execute(INSIGHT_TABLE_OPERATIONS["translate"]['update_sql'],
-            (view_name, table_config.description['en'], table_config.description['zh']))
-
+        cursor.execute(
+            INSIGHT_TABLE_OPERATIONS["translate"]['update_sql'],
+            (view_name, table_config.description['en'], table_config.description['zh']),
+        )
 
 
 def add_table_into_visual_db(table_config: TableConfig, df, allow_empty=False):
     table_name = table_config.table_name
 
-    is_vaild_df = df is None or not isinstance(df, pd.DataFrame)
-    if is_vaild_df or df.empty or len(df.columns) == 0:
+    is_valid_df = df is None or not isinstance(df, pd.DataFrame)
+    if is_valid_df or df.empty or len(df.columns) == 0:
         logger.debug("nothing to write to table %r. due to dataframe is:%s", table_name, df)
         if not allow_empty:
             logger.warning("nothing to write to table %r.", table_name)
@@ -312,8 +334,8 @@ def add_table_into_visual_db(table_config: TableConfig, df, allow_empty=False):
 
 
 def save_dataframe_to_csv(filtered_df, output, file_name, check_columns=None, allow_empty=False):
-    is_vaild_df = filtered_df is None or not isinstance(filtered_df, pd.DataFrame)
-    if is_vaild_df or filtered_df.empty or output is None:
+    is_valid_df = filtered_df is None or not isinstance(filtered_df, pd.DataFrame)
+    if is_valid_df or filtered_df.empty or output is None:
         logger.debug("nothing to write to %r due to empty data : %s", file_name, filtered_df)
         if not allow_empty:
             logger.warning("nothing to write to %r .", file_name)
@@ -486,7 +508,7 @@ def delete_dir_safely(path):
 
 
 def truncate_timestamp(s: pd.Series) -> pd.Series:
-    """ 安全截断时间戳，去掉微秒部分"""
+    """安全截断时间戳，去掉微秒部分"""
     return s.astype(str).str.rsplit(':', n=1).str[0]
 
 
