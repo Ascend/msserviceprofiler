@@ -15,12 +15,17 @@
 # -------------------------------------------------------------------------
 
 from datetime import datetime
+import re
 import pandas as pd
 from ms_service_profiler.exporters.base import ExporterBase
 from ms_service_profiler.utils.log import logger
 from ms_service_profiler.exporters.utils import (
-    write_result_to_csv, write_result_to_db,
-    check_domain_valid, TableConfig, CurveViewConfig
+    write_result_to_csv,
+    write_result_to_db,
+    TableConfig,
+    CurveViewConfig,
+    quote_sqlite_identifier,
+    quote_sqlite_literal,
 )
 from ms_service_profiler.utils.timer import timer
 from ms_service_profiler.utils.error import key_except
@@ -28,6 +33,11 @@ from ms_service_profiler.utils.error import key_except
 
 class ExporterCoordinator(ExporterBase):
     name = "coordinator"
+    SAFE_ADDRESS_PATTERN = re.compile(r'^[A-Za-z0-9_.:\[\]-]{1,128}$')
+
+    @classmethod
+    def is_valid_address(cls, address):
+        return isinstance(address, str) and cls.SAFE_ADDRESS_PATTERN.fullmatch(address.strip()) is not None
 
     @classmethod
     def initialize(cls, args):
@@ -153,51 +163,55 @@ class ExporterCoordinator(ExporterBase):
                 msg = dispatch_row.iloc[0]
                 prefill_address = msg['PrefillAddress']
                 decode_address = msg['DecodeAddress']
+                if not cls.is_valid_address(prefill_address):
+                    if pd.notna(prefill_address):
+                        logger.warning("Skipping invalid Coordinator PrefillAddress: %r", prefill_address)
+                    prefill_address = None
+                if not cls.is_valid_address(decode_address):
+                    if pd.notna(decode_address):
+                        logger.warning("Skipping invalid Coordinator DecodeAddress: %r", decode_address)
+                    decode_address = None
 
             # === 1. prefillStart: RequestDispatch -> PrefillAddress ===
             if not dispatch_row.empty and prefill_address:
                 row = dispatch_row.iloc[0]
                 record = _create_timeline_record(
-                    record_base,
-                    address=prefill_address,
-                    timestamp=row['start_datetime'],
-                    event_type='prefillStart'
+                    record_base, address=prefill_address, timestamp=row['start_datetime'], event_type='prefillStart'
                 )
                 result_records.append(record)
 
             # === 2. prefillEnd: GenerateToken & Phase=prefill -> PrefillAddress ===
             prefill_row = group[
-                (group['name'] == 'GenerateToken') &
-                (group['Phase'].astype(str).str.lower() == 'prefill')
-                ]
+                (group['name'] == 'GenerateToken') & (group['Phase'].astype(str).str.lower() == 'prefill')
+            ]
             if not prefill_row.empty and prefill_address:
                 row = prefill_row.iloc[0]
                 # prefillEnd 事件
-                result_records.append(_create_timeline_record(
-                    record_base,
-                    address=prefill_address,
-                    timestamp=row['start_datetime'],
-                    event_type='prefillEnd'
-                ))
+                result_records.append(
+                    _create_timeline_record(
+                        record_base, address=prefill_address, timestamp=row['start_datetime'], event_type='prefillEnd'
+                    )
+                )
                 # decodeStart 事件（同一时间点，但发生在 decode 节点）
                 if decode_address:
-                    result_records.append(_create_timeline_record(
-                        record_base,
-                        address=decode_address,
-                        timestamp=row['start_datetime'],
-                        event_type='decodeStart'
-                    ))
+                    result_records.append(
+                        _create_timeline_record(
+                            record_base,
+                            address=decode_address,
+                            timestamp=row['start_datetime'],
+                            event_type='decodeStart',
+                        )
+                    )
 
             # === 3. decodeEnd: ReqFinish -> DecodeAddress ===
             finish_row = group[group['name'].str.strip().str.lower() == 'reqfinish']
             if not finish_row.empty and decode_address:
                 row = finish_row.iloc[0]
-                result_records.append(_create_timeline_record(
-                    record_base,
-                    address=decode_address,
-                    timestamp=row['start_datetime'],
-                    event_type='decodeEnd'
-                ))
+                result_records.append(
+                    _create_timeline_record(
+                        record_base, address=decode_address, timestamp=row['start_datetime'], event_type='decodeEnd'
+                    )
+                )
 
         # 构造最终 DataFrame
         if not result_records:
@@ -263,8 +277,10 @@ class ExporterCoordinator(ExporterBase):
             time = row['time']
 
             # 验证 address 有效性
-            if not isinstance(addr, str) or not addr.strip():
+            if not cls.is_valid_address(addr):
+                logger.warning("Skipping invalid Coordinator address: %r", addr)
                 continue
+            addr = addr.strip()
 
             # 收集所有有效事件
             if pd.notna(row.get('prefillStart')) and row['prefillStart'] is True:
@@ -284,8 +300,7 @@ class ExporterCoordinator(ExporterBase):
 
         # 聚合：按 time, address, node_type 统计 start/end 数量
         stats = events_df.groupby(['time', 'address', 'node_type'], as_index=False).agg(
-            add_count=('event', lambda x: (x == 'start').sum()),
-            end_count=('event', lambda x: (x == 'end').sum())
+            add_count=('event', lambda x: (x == 'start').sum()), end_count=('event', lambda x: (x == 'end').sum())
         )
 
         # 确保按 address 和 node_type 排序，以便 running_count 累积正确
@@ -338,25 +353,21 @@ class ExporterCoordinator(ExporterBase):
         df = df.drop_duplicates(subset=['time', 'address', 'node_type'])
 
         # 3. 获取所有时间点
-        all_times = sorted(pd.to_datetime(df['time']).drop_duplicates().tolist()) # 安全地转换为 pandas 原生时间类型
+        all_times = sorted(pd.to_datetime(df['time']).drop_duplicates().tolist())  # 安全地转换为 pandas 原生时间类型
         if len(all_times) < 2:
             # 如果只有一个或没有时间点，无法推断频率
             freq = '5s'  # 默认 5 秒
         else:
             # 推断时间间隔（取最小差值作为频率）
-            time_diffs = sorted([(all_times[i] - all_times[i - 1]).total_seconds()
-                for i in range(1, len(all_times))])
+            time_diffs = sorted([(all_times[i] - all_times[i - 1]).total_seconds() for i in range(1, len(all_times))])
             # 取最常见的间隔（避免异常点）
             from collections import Counter
+
             freq_sec = Counter(time_diffs).most_common(1)[0][0]
             freq = f'{int(freq_sec)}s'
 
         # 4. 生成完整时间范围
-        full_time_range = pd.date_range(
-            start=all_times[0],
-            end=all_times[-1],
-            freq=freq
-        )
+        full_time_range = pd.date_range(start=all_times[0], end=all_times[-1], freq=freq)
 
         # 5. 获取所有 (address, node_type) 组合
         node_groups = df[['address', 'node_type']].drop_duplicates()
@@ -364,19 +375,15 @@ class ExporterCoordinator(ExporterBase):
         # 6. 构造笛卡尔积
         time_addr_pairs = pd.DataFrame(
             [(t, addr, ntype) for t in full_time_range for addr, ntype in node_groups.values],
-            columns=['time', 'address', 'node_type']
+            columns=['time', 'address', 'node_type'],
         )
 
         # 7. 左连接原始数据
         completed_df = time_addr_pairs.merge(
             df[['time', 'address', 'node_type', 'add_count', 'end_count', 'running_count']],
             on=['time', 'address', 'node_type'],
-            how='left'
-        ).fillna({
-            'add_count': 0,
-            'end_count': 0,
-            'running_count': 0
-        })
+            how='left',
+        ).fillna({'add_count': 0, 'end_count': 0, 'running_count': 0})
 
         # 8. 排序并确保类型
         completed_df = completed_df.sort_values(['time', 'address', 'node_type']).reset_index(drop=True)
@@ -387,37 +394,35 @@ class ExporterCoordinator(ExporterBase):
 
     @classmethod
     def generate_coordinator_view_sql(cls, stats, view_name="v_coordinator_add_curve"):
-        """
-        根据当前 stats 数据，动态生成 coordinator 曲线视图 SQL
-        """
-        # 提取所有唯一的 (node_type, address) 组合
-        nodes = stats[['node_type', 'address']].drop_duplicates().sort_values(['node_type', 'address'])
+        '''Build the coordinator curve view using safely quoted values and identifiers.'''
+        if not isinstance(view_name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,127}', view_name):
+            raise ValueError("Invalid Coordinator view name")
 
-        # 生成每个节点的 CASE WHEN 列
+        nodes = stats[['node_type', 'address']].drop_duplicates().sort_values(['node_type', 'address'])
         columns = []
-        for _, row in nodes.iterrows():
+        for index, (_, row) in enumerate(nodes.iterrows(), start=1):
             node_type = row['node_type']
-            addr = row['address']
-            col_alias = f"{node_type} {addr}"
-            clause = f"""    MAX(CASE WHEN node_type = '{node_type}' AND address = '{addr}' 
-            THEN add_count ELSE NULL END) AS "{col_alias}\""""
+            address = row['address']
+            if node_type not in ('prefill', 'decode') or not cls.is_valid_address(address):
+                logger.warning("Skipping invalid Coordinator node: %r %r", node_type, address)
+                continue
+            alias = quote_sqlite_identifier(f"{node_type}_{index}")
+            clause = (
+                f"MAX(CASE WHEN node_type = {quote_sqlite_literal(node_type)} "
+                f"AND address = {quote_sqlite_literal(address.strip())} "
+                f"THEN add_count ELSE NULL END) AS {alias}"
+            )
             columns.append(clause)
 
-        # 拼接 SQL
-        columns_sql = ",\n".join(columns)
-
-        sql = f'''CREATE VIEW {view_name} AS
-    SELECT
-        time,
-    {columns_sql}
-    FROM
-        coordinator
-    GROUP BY
-        time
-    ORDER BY
-        time;'''
-
-        return sql
+        columns_sql = ",\n    ".join(columns)
+        return (
+            f"CREATE VIEW {quote_sqlite_identifier(view_name)} AS\n"  # nosec B608
+            f"SELECT time{',' if columns_sql else ''}\n"
+            f"    {columns_sql}\n"
+            f"FROM {quote_sqlite_identifier('coordinator')}\n"
+            "GROUP BY time\n"
+            "ORDER BY time;"
+        )
 
     @classmethod
     def export_coordinator_data(cls, final_stats):
@@ -425,18 +430,15 @@ class ExporterCoordinator(ExporterBase):
         将 coordinator 数据导出到 DB 或 CSV（根据 self 属性 args 中的 format）
         """
         if 'db' in cls.args.format:
-            view_sql = cls.generate_coordinator_view_sql(
-                final_stats,
-                COORDINATOR_CURVE_VIEW_NAME
-            )
+            view_sql = cls.generate_coordinator_view_sql(final_stats, COORDINATOR_CURVE_VIEW_NAME)
 
             view_config = CurveViewConfig(
                 view_name=COORDINATOR_CURVE_VIEW_NAME,
                 sql=view_sql,
                 description={
-                    "en": "Variation in request count on each node during PD-separated inference", 
-                    "zh": "PD分离场景下各个节点上请求数量的变化情况"
-                }
+                    "en": "Variation in request count on each node during PD-separated inference",
+                    "zh": "PD分离场景下各个节点上请求数量的变化情况",
+                },
             )
             write_result_to_db(CREATE_COORDINATOR_TABLE_CONFIG, final_stats, view_config)
 
@@ -445,7 +447,7 @@ class ExporterCoordinator(ExporterBase):
                 final_stats,
                 cls.args.output_path,  # 假设 output 是实例属性
                 'coordinator',
-                {}
+                {},
             )
 
 
@@ -455,7 +457,7 @@ CREATE_COORDINATOR_TABLE_CONFIG = TableConfig(
     view_name="coordinator_info",
     description={
         "en": "Variation in Request Distribution Across Nodes During PD-Separated Inference",
-        "zh": "PD分离推理过程的请求分发到各个节点数量变化情况"
-    }
+        "zh": "PD分离推理过程的请求分发到各个节点数量变化情况",
+    },
 )
 COORDINATOR_CURVE_VIEW_NAME = "Coordinator_curve"
