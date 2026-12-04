@@ -8,8 +8,8 @@ msServiceProfiler Trace采集MindIE Motor服务中的请求响应时间、响应
 
 - 当前版本主要面向MindIE推理框架，支持单机及多机PD竞争部署模式。
 - 当前仅支持对MindIE的[/v1/chat](https://www.hiascend.com/document/detail/zh/mindie/latest/mindiellm/llmdev/mindie_service0078.html)和[/v1/completions](https://www.hiascend.com/document/detail/zh/mindie/latest/mindiellm/llmdev/mindie_service0323.html)两个请求发送的核心接口进行Trace监测。
-- msServiceProfiler Trace数据监测接口请参见“msServiceProfiler API参考（C++） \>  [Trace数据监测](../cpp_api/trace_data_monitoring/README.md)”。
-- MindIE Motor相关介绍请参见《[MindIE Motor开发指南](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/README.md)》。
+- msServiceProfiler Trace数据监测接口请参见“msServiceProfiler API参考（C++） \> [Trace数据监测](../cpp_api/trace_data_monitoring/README.md)”。
+- MindIE Motor相关介绍请参见《[MindIE Motor开发指南](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/README.md)》。
 
 ## 产品支持情况<a name="ZH-CN_TOPIC_0000002489576470"></a>
 
@@ -49,7 +49,7 @@ msServiceProfiler Trace采集MindIE Motor服务中的请求响应时间、响应
 
 2. 完成[msServiceProfiler工具](../install_guide/msserviceprofiler_install_guide.md)的安装。
 
-3. 完成MindIE的安装和配置并确认MindIE Motor可以正常运行，具体请参见《[MindIE 安装](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/maintenance/build_motor_image_from_vllm_ascend.md)》。
+3. 完成MindIE的安装和配置并确认MindIE Motor可以正常运行，具体请参见《[MindIE 安装](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/maintenance/build_motor_image_from_vllm_ascend.md)》。
 
 4. MindIE Motor服务所在的昇腾环境与OTLP采集器（Jaeger等）需建立稳定网络连接。
 

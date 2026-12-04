@@ -5,7 +5,7 @@
 本文介绍推理服务化性能调优工具，本工具主要使用msServiceProfiler接口，在MindIE Motor推理服务化进程中，采集关键过程的开始和结束时间点，识别关键函数或迭代等信息，记录关键事件，支持多样的信息采集，对性能问题快速定位。
 
 - msServiceProfiler服务化调优接口包括“ [服务化调优 C++](../cpp_api/serving_tuning/README.md)”和“  [服务化调优 Python](../python_api/README.md)”。
-- 有关MindIE Motor相关介绍请参见《[MindIE Motor开发指南](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/README.md)》。
+- 有关MindIE Motor相关介绍请参见《[MindIE Motor开发指南](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/README.md)》。
 
 工具使用流程如下：
 
@@ -46,12 +46,12 @@
 
 ## 使用前准备
 
-工具支持的硬件环境与MindIE一致，详细请参见《[MindIE 环境准备](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/environment_preparation.md)》。
+工具支持的硬件环境与MindIE一致，详细请参见《[MindIE 环境准备](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/environment_preparation.md)》。
 
 1. 安装配套版本的CANN Toolkit开发套件包和ops算子包并配置CANN环境变量，具体请参见[CANN快速安装](https://www.hiascend.com/cann/download)。
 2. 完成[msServiceProfiler工具](../install_guide/msserviceprofiler_install_guide.md)的安装。
-3. 完成MindIE的安装和配置并确认MindIE Motor可以正常运行，具体请参见《[MindIE 安装](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/maintenance/build_motor_image_from_vllm_ascend.md)》。
-4. 完成以上环境准备后，可以进行一次配置预检动作，使用“[msprechecker](https://gitcode.com/Ascend/msit/tree/master/msprechecker)”工具，对环境变量和服务化配置等进行检查。
+3. 完成MindIE的安装和配置并确认MindIE Motor可以正常运行，具体请参见《[MindIE 安装](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/maintenance/build_motor_image_from_vllm_ascend.md)》。
+4. 完成以上环境准备后，可以进行一次配置预检动作，使用“[msprechecker](https://gitcode.com/Ascend/msit/tree/26.3.0/msprechecker)”工具，对环境变量和服务化配置等进行检查。
 
 ## 数据采集
 
@@ -61,7 +61,7 @@
 
 **注意事项<a name="section1725701319"></a>**
 
-- 服务化调优工具的acl\_task\_time开关与msprof工具的动态采集功能存在冲突，建议不要同时使用。msprof工具的动态采集功能相关介绍请参见《[动态采集性能数据](https://gitcode.com/cann/oam-tools/blob/master/docs/zh/user_guide/profiling/msprof_cmd/dynamically.md)》。
+- 服务化调优工具的acl\_task\_time开关与msprof工具的动态采集功能存在冲突，建议不要同时使用。msprof工具的动态采集功能相关介绍请参见《[动态采集性能数据](https://gitcode.com/cann/oam-tools/blob/9.3.0/docs/zh/user_guide/profiling/msprof_cmd/dynamically.md)》。
 
 **使用示例<a name="section1541662513115"></a>**
 
@@ -293,7 +293,7 @@ ms\_service\_profiler.parse解析生成的结果如下。
 |moe_analysis|记录DeepSeek专家模型服务化推理时，基于MSPTI采集的MoeDistributeCombine算子和MoeDistributeDispatch算子快慢卡分析结果。|
 |data_link|用于在trace图显示forward的时候支持单击rid显示请求输入长度信息。|
 
-PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。此文件主要用于可视化阶段连接Grafana等工具展示图像，不对各表项细节做具体解释说明。Grafana为第三方开源软件，不属于MindStudio产品发布包的组成部分，用户可根据实际环境选择其他兼容的可视化系统。
+PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。此文件主要用于可视化阶段连接Grafana等工具展示图像，不对各表项细节做具体解释说明。Grafana为第三方开源软件，不属于MindStudio产品发布包的组成部分，用户可根据实际环境选择其他兼容的可视化系统。
 
 ### **chrome\_tracing.json**
 
@@ -423,7 +423,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 PD分离部署场景通信类数据。PD分离部署场景属于多机多卡（集群）场景之一，需要在[采集数据](#li177905365245)时使用共享配置文件。
 
-PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
+PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
 
 **表 7**  pd\_split\_communication.csv
 
@@ -440,7 +440,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 记录PD分离推理过程的KVCache在PD节点间的传输情况。PD分离部署场景属于多机多卡（集群）场景之一，需要在[采集数据](#li177905365245)时使用共享配置文件。
 
-PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
+PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
 
 **表 8**  pd\_split\_kvcache.csv
 
@@ -461,7 +461,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 记录PD分离推理过程的请求分发到各个节点数量变化情况。PD分离部署场景属于多机多卡（集群）场景之一，需要在[采集数据](#li177905365245)时使用共享配置文件。
 
-PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
+PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/deployment/k8s/pd_disaggregation_deployment.md)。
 
 **表 9**  coordinator.csv
 
@@ -594,7 +594,7 @@ Span 是分布式追踪（Tracing）中的最小性能监测单元，对应推�
 
 ### MindStudio Insight可视化
 
-MindStudio Insight工具支持对服务化调优工具采集并解析的性能数据（[解析结果](#解析结果)）进行可视化，当前支持chrome\_tracing.json文件及profiler.db文件的可视化，详细操作及可视化结果介绍请参见《[MindStudio Insight工具用户指南](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/overview.md)》中的“[服务化调优](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/service_optimization.md)”章节。
+MindStudio Insight工具支持对服务化调优工具采集并解析的性能数据（[解析结果](#解析结果)）进行可视化，当前支持chrome\_tracing.json文件及profiler.db文件的可视化，详细操作及可视化结果介绍请参见《[MindStudio Insight工具用户指南](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/zh/user_guide/overview.md)》中的“[服务化调优](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/zh/user_guide/service_optimization.md)”章节。
 
 ### Chrome tracing可视化
 
