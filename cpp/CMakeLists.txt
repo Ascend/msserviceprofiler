@@ -1,5 +1,6 @@
 find_package(Threads REQUIRED)
 find_package(SQLite3 REQUIRED)
+find_program(PATCHELF_EXECUTABLE NAMES patchelf)
 find_package(Protobuf REQUIRED
     PATHS
         ${THIRD_PARTY_DIR}/protobuf/build
@@ -12,6 +13,20 @@ file(GLOB_RECURSE PROFILER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 add_library(ms_service_profiler SHARED
     ${PROFILER_SRC}
 )
+
+if(PATCHELF_EXECUTABLE)
+    add_custom_command(TARGET ms_service_profiler POST_BUILD
+        COMMAND ${CMAKE_COMMAND}
+            -DPATCHELF_EXECUTABLE=${PATCHELF_EXECUTABLE}
+            -DTARGET_FILE=$<TARGET_FILE:ms_service_profiler>
+            -DTARGET_SONAME=libsqlite3.so.0
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/normalize_sqlite_needed.cmake
+        COMMENT "Normalize SQLite runtime library dependency"
+        VERBATIM
+    )
+else()
+    message(WARNING "patchelf was not found; SQLite3 DT_NEEDED will not be normalized")
+endif()
 
 target_include_directories(ms_service_profiler PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
