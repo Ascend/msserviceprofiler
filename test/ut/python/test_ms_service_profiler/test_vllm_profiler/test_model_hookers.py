@@ -14,12 +14,8 @@
 # See the Mulan PSL v2 for more details.
 # -------------------------------------------------------------------------
 
-import sys
-import os
-import threading
-import contextlib
 from collections import namedtuple
-from unittest.mock import patch, MagicMock, call
+from unittest.mock import patch, MagicMock
 import pytest
 
 from ms_service_profiler.patcher.vllm.handlers.v1 import model_handlers
@@ -318,6 +314,58 @@ def test_execute_model_runner_given_no_request_id_list_when_called_then_no_profi
     assert len(Profiler.instance_calls) == 0
 
 
+def test_execute_model_runner_v2_given_scheduled_requests_when_called_then_profile_forward_span():
+    scheduler_output = MagicMock()
+    scheduler_output.num_scheduled_tokens = {"req_1": 4, "req_2": 1}
+    mock_original = MagicMock(return_value="output")
+
+    with (
+        patch.object(model_handlers, "synchronize") as synchronize,
+        patch.object(model_handlers.service_profiler, "get_torch_prof_step_num", return_value=5),
+        patch.object(model_handlers, "prof_step") as prof_step,
+    ):
+        result = model_handlers.execute_model_runner_v2(mock_original, MagicMock(), scheduler_output)
+
+    assert result == "output"
+    mock_original.assert_called_once()
+    assert synchronize.call_count == 2
+    prof_step.assert_called_once_with()
+    assert len(Profiler.instance_calls) == 1
+    calls = Profiler.instance_calls[0]
+    assert ("span_start", "forward") in calls
+    assert "span_end" in calls
+    assert ("res", [{"rid": "req_1"}, {"rid": "req_2"}]) in calls
+
+
+def test_execute_model_runner_v2_given_execution_error_when_called_then_end_forward_span():
+    scheduler_output = MagicMock()
+    scheduler_output.num_scheduled_tokens = {"req_1": 1}
+    mock_original = MagicMock(side_effect=RuntimeError("execution failed"))
+
+    with patch.object(model_handlers, "synchronize"):
+        with pytest.raises(RuntimeError, match="execution failed"):
+            model_handlers.execute_model_runner_v2(mock_original, MagicMock(), scheduler_output)
+
+    assert "span_end" in Profiler.instance_calls[0]
+
+
+def test_execute_model_runner_v2_given_no_requests_and_zero_step_count_when_called_then_update_step():
+    scheduler_output = MagicMock()
+    scheduler_output.num_scheduled_tokens = {}
+    mock_original = MagicMock(return_value="output")
+
+    with (
+        patch.object(model_handlers.service_profiler, "get_torch_prof_step_num", return_value=0),
+        patch.object(model_handlers.service_profiler, "set_profiler_current_step") as set_current_step,
+        patch.object(model_handlers, "prof_step") as prof_step,
+    ):
+        result = model_handlers.execute_model_runner_v2(mock_original, MagicMock(), scheduler_output)
+
+    assert result == "output"
+    prof_step.assert_not_called()
+    set_current_step.assert_called_once_with(model_handlers.prof_current_step)
+
+
 def test_execute_model_runner_given_request_id_list_when_has_mtp_accepted_then_attr_and_clear_mtp():
     state = model_handlers.HookState()
     state.request_id_to_prompt_token_len = {"req_1": 5}
@@ -336,8 +384,10 @@ def test_execute_model_runner_given_request_id_list_when_has_mtp_accepted_then_a
     assert result is None
     assert state.request_id_list
     all_calls = sum(Profiler.instance_calls, [])
-    assert any(isinstance(c, tuple) and len(c) >= 3 and c[0] == "attr" and c[1] == "spec_decode_accepted_by_req"
-               for c in all_calls)
+    assert any(
+        isinstance(c, tuple) and len(c) >= 3 and c[0] == "attr" and c[1] == "spec_decode_accepted_by_req"
+        for c in all_calls
+    )
     assert state.mtp_num_accepted_by_req == {}
     assert state.mtp_num_draft_by_req == {}
 
@@ -360,8 +410,10 @@ def test_execute_model_runner_given_no_mtp_accepted_uses_runner_output():
     with patch.object(model_handlers, "_get_state", return_value=state):
         model_handlers.execute_model_runner(mock_original, MagicMock(), scheduler_output)
     all_calls = sum(Profiler.instance_calls, [])
-    assert any(isinstance(c, tuple) and len(c) >= 3 and c[0] == "attr" and c[1] == "spec_decode_accepted_by_req"
-               for c in all_calls)
+    assert any(
+        isinstance(c, tuple) and len(c) >= 3 and c[0] == "attr" and c[1] == "spec_decode_accepted_by_req"
+        for c in all_calls
+    )
 
 
 def test_accepted_by_req_from_runner_output_none():

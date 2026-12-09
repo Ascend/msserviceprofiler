@@ -14,60 +14,65 @@
 # See the Mulan PSL v2 for more details.
 # -------------------------------------------------------------------------
 
-import os
-import json
-import subprocess
 from pathlib import Path
 
 from ms_service_profiler.data_source.base_data_source import BaseDataSource, Task
 from ms_service_profiler.utils.log import logger
-from ms_service_profiler.exporters.utils import find_all_file_complete
 
 
 @Task.register("data_source:torch_profiler")
 class TorchProfilerDataSource(BaseDataSource):
-
     @classmethod
     def outputs(cls):
         return ["data_source:torch_profiler"]
 
     @classmethod
     def get_prof_paths(cls, input_path: str):
-        filepaths = []
-        for dp in Path(input_path).rglob("**/*_ascend_pt"):
-            if dp.is_dir():
-                filepaths.append(dp)
+        prof_paths = set()
+        root = Path(input_path)
+        candidates = {path for pattern in ("PROF_*", "*_ascend_pt") for path in root.rglob(pattern)}
+        candidates.update(trace_path.parent for trace_path in root.rglob("trace_view.json"))
+        for prof_path in candidates:
+            if not prof_path.is_dir():
+                continue
 
-        return filepaths
+            # Older torch_npu versions append ``_ascend_pt`` to the profile
+            # directory. Newer versions use the plain PROF_* name and keep
+            # device data in device_* subdirectories.
+            has_ascend_pt_suffix = prof_path.name.endswith("_ascend_pt")
+            has_torch_output = (prof_path / "ASCEND_PROFILER_OUTPUT").is_dir()
+            has_trace_view = any(prof_path.rglob("trace_view.json"))
+            try:
+                has_device_data = any(
+                    child.is_dir() and child.name.startswith("device_") for child in prof_path.iterdir()
+                )
+            except OSError:
+                has_device_data = False
+            if has_ascend_pt_suffix or has_torch_output or has_trace_view or has_device_data:
+                prof_paths.add(prof_path)
+
+        return sorted(prof_paths)
 
     @classmethod
     def is_need_torchprofiler(cls, full_path):
-        torch_profiler_path = os.path.join(full_path, 'ASCEND_PROFILER_OUTPUT')
-        if not os.path.isdir(torch_profiler_path):
-            return True
-
-        return False
-
+        return not any(Path(full_path).rglob("trace_view.json"))
 
     @classmethod
     def run_torch_profiler_parse(cls, full_path):
         try:
-            import torch
-            import torch_npu
             from torch_npu.profiler.profiler import analyse
         except ImportError as e:
             logger.warning("Required module not available: %s", str(e))
             return None
-        
+
         try:
             result = analyse(profiler_path=full_path)
             logger.info("Successfully parsed msprof data from: %s", full_path)
             return result
-            
+
         except Exception as e:
             logger.error("Failed to parse msprof data: %s", str(e))
             return None
-
 
     def load(self, prof_path):
         file_filter = {

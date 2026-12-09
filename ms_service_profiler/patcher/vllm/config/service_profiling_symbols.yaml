@@ -79,6 +79,12 @@
     name: vllm_ascend.model_runner.execute
     adapter: model
 
+# New vLLM-Ascend releases use the V2 ModelRunner, whose execution path does
+# not pass through vLLM's record_function_or_nullcontext("forward") hook.
+- symbol: vllm_ascend.worker.v2.model_runner:NPUModelRunner.execute_model
+  min_version: "0.33.0"
+  handler: ms_service_profiler.patcher.vllm.handlers.v1.model_handlers:execute_model_runner_v2
+
 - symbol: vllm_ascend.worker.model_runner_v1:NPUModelRunner._update_states
   name: _update_states
   domain: Execute

@@ -36,6 +36,7 @@ from ms_service_profiler.exporters.exporter_trace import (
     sort_trace_events_by_tid,
     add_mem_events,
     load_single_prof,
+    process_prof_trace_events,
     find_cann_pid,
     merge_json_data,
     add_npu_events,
@@ -156,6 +157,40 @@ def test_find_cann_pid():
         {"name": "other_event", "args": {}, "pid": 456},
     ]
     assert find_cann_pid(trace_events) is None
+
+
+def test_process_prof_trace_events_normalizes_python_process_name():
+    events = [
+        {"name": "process_name", "ph": "M", "pid": 123, "args": {"name": "Python"}},
+        {"name": "forward", "ph": "X", "pid": 123},
+    ]
+
+    result, pid_list = process_prof_trace_events(events, 0)
+
+    assert result[0]["args"]["name"] == "python"
+    assert "python" in result[0]["args"]["name"]
+    assert result[1]["args"]["profiler_source"] == "python"
+    assert pid_list == {123}
+
+
+def test_create_trace_events_preserves_python_process_when_pid_is_also_service_pid():
+    data = pd.DataFrame(columns=["name", "domain", "pid", "tid", "start_time", "end_time", "during_time", "rid"])
+    pid_ppid_map = [
+        ("123", "1", 123, "service"),
+        ("123", "1", 123, "torch"),
+    ]
+
+    result = create_trace_events(
+        data,
+        pid_ppid_map=pid_ppid_map,
+        torch_profiler_pid_domain_map={123: "python"},
+    )
+
+    process_names = [
+        event for event in result["traceEvents"] if event.get("name") == "process_name" and event.get("pid") == 123
+    ]
+    assert len(process_names) == 1
+    assert process_names[0]["args"]["name"] == "python"
 
 
 def test_load_single_prof_file_not_found():

@@ -20,18 +20,22 @@ from ms_service_profiler.patcher.core.module_hook import patcher
 from ms_service_profiler.profiler import prof_step
 from ms_service_profiler.mstx import service_profiler
 from .utils import classify_requests, collect_request_ids, SharedHookState, create_state_getter
+
 try:
     import torch_npu
-    
+
     def synchronize(sync=True):
         if sync:
             torch_npu.npu.current_stream().synchronize()
 
 except ImportError:
+
     def synchronize(_):
         pass
 
+
 prof_current_step = 0
+
 
 # 线程安全的全局状态
 class HookState(SharedHookState):
@@ -43,7 +47,7 @@ class HookState(SharedHookState):
         self.request_id_list = []
         # MTP/投机推理：仅 Decode 且启用 MTP 时由 mtp_handlers 写入，execute_model 消费
         self.mtp_num_accepted_by_req = {}  # Dict[str, int]
-        self.mtp_num_draft_by_req = {}     # Dict[str, int]
+        self.mtp_num_draft_by_req = {}  # Dict[str, int]
 
     def clear_mtp(self):
         """消费后清空 MTP 状态，避免污染下一步"""
@@ -63,10 +67,7 @@ def _normalize_req_id(req):
     return req
 
 
-@patcher(
-    hook_points=("vllm.model_executor.layers.logits_processor", "LogitsProcessor.forward"), 
-    min_version="0.9.1"
-)
+@patcher(hook_points=("vllm.model_executor.layers.logits_processor", "LogitsProcessor.forward"), min_version="0.9.1")
 def compute_logits(original_func, this, *args, **kwargs):
     """处理执行模型钩子"""
     prof = Profiler(Level.INFO).domain("Execute").span_start("computing_logits")
@@ -94,17 +95,21 @@ def _finalize_execute_model_span(ret, prof):
 
     add_done_callback = getattr(ret, "add_done_callback", None)
     if callable(add_done_callback):
+
         def _done_callback(_):
             prof.span_end()
+
         add_done_callback(_done_callback)
         return ret
 
     if inspect.isawaitable(ret):
+
         async def _await_and_finalize():
             try:
                 return await ret
             finally:
                 prof.span_end()
+
         return _await_and_finalize()
 
     prof.span_end()
@@ -145,9 +150,7 @@ def execute_model(original_func, this, scheduler_output, *args, **kwargs):
 
 
 @patcher(
-    hook_points=[
-        ("vllm_ascend.worker.model_runner_v1", "NPUModelRunner.execute_model")
-    ],
+    hook_points=[("vllm_ascend.worker.model_runner_v1", "NPUModelRunner.execute_model")],
     min_version="0.9.1",
 )
 def execute_model_runner(original_func, this, scheduler_output, *args, **kwargs):
@@ -182,6 +185,48 @@ def execute_model_runner(original_func, this, scheduler_output, *args, **kwargs)
     return ret
 
 
+@patcher(
+    hook_points=[("vllm_ascend.worker.v2.model_runner", "NPUModelRunner.execute_model")],
+    min_version="0.33.0",
+)
+def execute_model_runner_v2(original_func, this, scheduler_output, *args, **kwargs):
+    """Capture the V2 model runner's complete forward execution.
+
+    Newer vLLM-Ascend releases no longer enter the V1
+    ``record_function_or_nullcontext("forward")`` instrumentation point, so
+    create the same request-associated span around the V2 execution entrypoint.
+    """
+    global prof_current_step
+
+    request_id_list = collect_request_ids(scheduler_output)
+    prof = None
+    if request_id_list:
+        synchronize(True)
+        prof = Profiler(Level.INFO).domain("Execute").res(request_id_list)
+        prof.span_start("forward")
+
+    try:
+        ret = original_func(this, scheduler_output, *args, **kwargs)
+    finally:
+        if prof is not None:
+            try:
+                synchronize(True)
+            finally:
+                prof.span_end()
+
+    # The V2 runner bypasses execute_model_runner, so it must drive the same
+    # torch profiler step counter here. Without this, a configured step count
+    # never starts or advances torch_npu.profiler.
+    step_num = service_profiler.get_torch_prof_step_num()
+    if step_num and step_num > 0:
+        prof_step()
+    else:
+        prof_current_step += 1
+        service_profiler.set_profiler_current_step(prof_current_step)
+
+    return ret
+
+
 def _accepted_by_req_from_runner_output(ret):
     """从 execute_model_runner 返回值中解析每请求的 accepted 数，与 Draft 指标同源；sampled_token_ids 为已解析的有效 token 列表，一般长度为 accepted + 1（含最后一个 recovered/bonus token），故按 max(len(tokens)-1, 0) 计算。"""
     if ret is None:
@@ -190,15 +235,12 @@ def _accepted_by_req_from_runner_output(ret):
         ids = getattr(ret, "req_ids", None)
         tokens = getattr(ret, "sampled_token_ids", None)
         if ids and tokens:
-            return {
-                str(rid): max(len(tokens[i]) - 1, 0) if i < len(tokens) else 0
-                for i, rid in enumerate(ids)
-            }
+            return {str(rid): max(len(tokens[i]) - 1, 0) if i < len(tokens) else 0 for i, rid in enumerate(ids)}
     if hasattr(ret, "get_output"):
         try:
             out = ret.get_output()
             return _accepted_by_req_from_runner_output(out)
-        except Exception:
+        except Exception:  # nosec B110 - optional output extraction must not break inference
             pass
     return None
 
@@ -230,6 +272,7 @@ def capture_async(original_func, this, duration_tag, *args, **kwargs):
         yield ret
     synchronize(duration_tag == "forward")
     prof.span_end()
+
 
 @patcher(("vllm.v1.utils", "record_function_or_nullcontext"), min_version="0.15.0rc1")
 @contextmanager
