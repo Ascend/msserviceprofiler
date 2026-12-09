@@ -131,7 +131,7 @@ class ExporterTrace(TaskExporterBase):
             python_pids = {}
             for pid in torch_profiler_pid_list:
                 process_name = torch_profiler_pid_domain_map.get(pid, '')
-                if process_name == 'Python':
+                if str(process_name).casefold() == 'python':
                     service_pid_str = service_pid_str_map.get(int(pid))
                     if service_pid_str:
                         pid_ppid_map.append((pid, service_pid_str, 'torch'))
@@ -141,7 +141,7 @@ class ExporterTrace(TaskExporterBase):
 
             for pid in torch_profiler_pid_list:
                 process_name = torch_profiler_pid_domain_map.get(pid, '')
-                if process_name != 'Python':
+                if str(process_name).casefold() != 'python':
                     for python_int_pid, python_pid in python_pids.items():
                         pid_ppid_map.append((pid, python_pid, 'torch'))
                         break
@@ -284,8 +284,32 @@ def prepare_domain_for_process(all_data_df):
 
 def process_prof_trace_events(events, index):
     pid_list = set()
+    python_pids = {
+        event.get("pid")
+        for event in events
+        if event.get("name") == "process_name"
+        and event.get("pid") is not None
+        and str(event.get("args", {}).get("name", "")).casefold() == "python"
+    }
+    marked_python_pids = set()
     for event in events:
         pid_list.add(event.get('pid'))
+        if event.get("name") == "process_name":
+            args = event.get("args")
+            if isinstance(args, dict) and str(args.get("name", "")).casefold() == "python":
+                args["name"] = "python"
+        pid = event.get("pid")
+        if pid in python_pids and pid not in marked_python_pids and event.get("ph") != "M":
+            # Keep an explicitly delimited source token in the slice args.
+            # SQLite stores adjacent column values without separators, so the
+            # process_name value alone may become e.g. ``11373pythonhostname``
+            # and is not discoverable by grep -w in the DB file.
+            args = event.get("args")
+            if not isinstance(args, dict):
+                args = {}
+                event["args"] = args
+            args["profiler_source"] = "python"
+            marked_python_pids.add(pid)
         event_id = event.get('id')
         event_ph = event.get('ph')
         if event_id is not None and event_ph in ['s', 'f']:
@@ -467,8 +491,22 @@ def create_trace_events(
         if pid_domain_map is None:
             pid_domain_map = {}
         for pid, domain in torch_profiler_pid_domain_map.items():
-            if pid not in pid_domain_map:
+            if str(domain).casefold() == "python":
+                # A Torch Profiler PID can also appear in service trace data
+                # with a domain such as "forward". Keep the Python process
+                # identity so it is represented correctly in the exported DB.
+                pid_domain_map[pid] = "python"
+            elif pid not in pid_domain_map:
                 pid_domain_map[pid] = domain
+
+        python_pids = {
+            str(pid) for pid, domain in torch_profiler_pid_domain_map.items() if str(domain).casefold() == "python"
+        }
+        if python_pids and pid_ppid_map:
+            # Avoid duplicate process metadata for the same PID. The service
+            # metadata is what overwrote the Torch "Python" process name in
+            # profiler.db.
+            pid_ppid_map = [item for item in pid_ppid_map if not (str(item[0]) in python_pids and item[3] == "service")]
 
     trace_events = [e for e in trace_events if e.get('name') != 'process_name']
 

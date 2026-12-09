@@ -15,6 +15,8 @@
 # -------------------------------------------------------------------------
 
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 from ms_service_profiler.data_source.torch_profiler_data_source import TorchProfilerDataSource
 
@@ -30,38 +32,38 @@ class TestTorchProfilerDataSource(unittest.TestCase):
         """测试 outputs 方法"""
         self.assertEqual(TorchProfilerDataSource.outputs(), ["data_source:torch_profiler"])
 
-    @patch('ms_service_profiler.data_source.torch_profiler_data_source.Path')
-    def test_get_prof_paths(self, mock_path):
-        """测试 get_prof_paths 方法"""
-        # 模拟 Path 对象
-        mock_dp1 = MagicMock()
-        mock_dp1.is_dir.return_value = True
-        mock_dp2 = MagicMock()
-        mock_dp2.is_dir.return_value = True
-        mock_rglob = MagicMock(return_value=[mock_dp1, mock_dp2])
-        mock_path_instance = MagicMock()
-        mock_path_instance.rglob = mock_rglob
-        mock_path.return_value = mock_path_instance
+    def test_get_prof_paths(self):
+        """Discovers current PROF_* and legacy *_ascend_pt torch profiler output."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            new_profile = root / "PROF_000001_20261115042336510_00015883LEQLELLJ"
+            (new_profile / "device_0").mkdir(parents=True)
+            legacy_profile = root / "PROF_000002_legacy_ascend_pt"
+            legacy_profile.mkdir()
+            legacy_worker_profile = root / "worker_0_ascend_pt"
+            legacy_worker_profile.mkdir()
+            trace_only_profile = root / "custom_trace_dir"
+            trace_only_profile.mkdir()
+            (trace_only_profile / "trace_view.json").write_text("[]", encoding="utf-8")
+            msprof_only = root / "PROF_000003_msprof"
+            (msprof_only / "mindstudio_profiler_output").mkdir(parents=True)
 
-        result = TorchProfilerDataSource.get_prof_paths("test_path")
+            result = TorchProfilerDataSource.get_prof_paths(temp_dir)
 
-        self.assertEqual(len(result), 2)
-        mock_path.assert_called_once_with("test_path")
-        mock_rglob.assert_called_once_with("**/*_ascend_pt")
+        self.assertEqual(set(result), {new_profile, legacy_profile, legacy_worker_profile, trace_only_profile})
 
-    @patch('os.path.isdir')
-    def test_is_need_torchprofiler_true(self, mock_isdir):
-        """测试 is_need_torchprofiler 方法（需要 torch profiler）"""
-        mock_isdir.return_value = False
-        result = TorchProfilerDataSource.is_need_torchprofiler("test_path")
-        self.assertTrue(result)
+    def test_is_need_torchprofiler_without_trace_view(self):
+        """An output directory alone does not mean torch profiler analysis completed."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            (Path(temp_dir) / "ASCEND_PROFILER_OUTPUT").mkdir()
+            self.assertTrue(TorchProfilerDataSource.is_need_torchprofiler(temp_dir))
 
-    @patch('os.path.isdir')
-    def test_is_need_torchprofiler_false(self, mock_isdir):
-        """测试 is_need_torchprofiler 方法（不需要 torch profiler）"""
-        mock_isdir.return_value = True
-        result = TorchProfilerDataSource.is_need_torchprofiler("test_path")
-        self.assertFalse(result)
+    def test_is_need_torchprofiler_with_nested_trace_view(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            trace_dir = Path(temp_dir) / "ASCEND_PROFILER_OUTPUT"
+            trace_dir.mkdir()
+            (trace_dir / "trace_view.json").write_text("[]", encoding="utf-8")
+            self.assertFalse(TorchProfilerDataSource.is_need_torchprofiler(temp_dir))
 
     @patch('ms_service_profiler.data_source.torch_profiler_data_source.logger')
     @patch.dict('sys.modules', {'torch': None, 'torch_npu': None})
