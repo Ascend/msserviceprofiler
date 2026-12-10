@@ -98,8 +98,8 @@ mkdir -p $PROMETHEUS_MULTIPROC_DIR
 vllm serve Qwen/Qwen2.5-0.5B-Instruct &
 ```
 
-- `service_metrics_symbols.yaml` 为埋点配置，自定义点位请参考[点位配置使用指南](#点位配置使用指南)。
-- 8000为vLLM服务化推理启动的默认端口，本文档说明以默认8000端口为例。如需修改服务化启动端口，可在启动 vLLM 服务时通过--port命令行参数指定。更多详细说明可参考[vllm serve命令行参数说明](https://docs.vllm.com.cn/en/latest/cli/serve/#arguments)。
+- `service_metrics_symbols.yaml` 为点位配置，自定义点位请参考[点位配置使用指南](#点位配置使用指南)。
+- 8000为vLLM服务化推理启动的默认端口，本文档说明以默认8000端口为例。如需修改服务化启动端口，可在启动 vLLM 服务时通过--port命令行参数指定。更多详细说明可参考[vLLM serve命令行参数说明](https://docs.vllm.com.cn/en/latest/cli/serve/#arguments)。
 
 ### 步骤 2：开启采集
 

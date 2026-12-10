@@ -1,5 +1,7 @@
 # EP负载不均
 
+本文档介绍MoE模型推理中EP负载不均问题的定位与解决方法，涵盖专家热点、Rank负载与EPLB生效情况分析，适用于需要定位EP负载不均问题的用户。
+
 ## 问题背景
 
 MoE模型推理时，EP并行会把专家分布到不同Rank或Device上。请求经过路由后，如果少数专家被持续命中，对应Rank就会承担更多GroupedMatmul计算和dispatch/combine通信，形成慢卡，进而拉高整个MoE层耗时。
@@ -17,7 +19,7 @@ MoE模型推理时，EP并行会把专家分布到不同Rank或Device上。请�
 - EPLB更新后热点没有明显收敛。
 - MoE层耗时升高，并伴随某些Rank/Device执行时间更长。
 
-![](./figures/ep_imbalance_metric.png)
+![EP负载不均监控指标图，展示专家热点与Rank负载分布差异](./figures/ep_imbalance_metric.png)
 
 ## 定位过程
 

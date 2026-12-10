@@ -1,5 +1,7 @@
 # vLLM Hook Tracing使用指南
 
+本文档介绍通过msServiceProfiler的Hook/YAML机制为vLLM的请求调度、模型执行和输出处理创建OpenTelemetry Span，并支持Jaeger和Perfetto两种数据展示方式，适用于需要基于Trace做请求级性能分析的用户。
+
 ## 简介
 
 vLLM Hook Tracing 通过 msServiceProfiler 现有 Hook/YAML 机制，为请求调度、模型执行和输出处理创建 OpenTelemetry Span。目前工具支持Jaeger和Perfetto两种数据展示方式：
@@ -38,7 +40,7 @@ vLLM Hook Tracing 通过 msServiceProfiler 现有 Hook/YAML 机制，为请求�
 
 ## 版本配套关系
 
-本功能依赖 vLLM V1 引擎提供原生 OpenTelemetry Tracing，并复用 vLLM 创建的全局 `TracerProvider` 和 OTLP exporter。为减少旧版符号和链路行为的维护成本，Hook Tracing 的支持范围从 vLLM-Ascend `v0.20.0` 开始。低于该版本的组合不再作为问题定位、兼容适配和回归验证范围；profiling、metrics 等其他功能的版本范围以各自资料为准。
+本功能依赖 vLLM V1 引擎提供原生 OpenTelemetry Tracing，并复用 vLLM 创建的全局 `TracerProvider` 和 OTLP exporter。为减少旧版符号和链路行为的维护成本，Hook Tracing 的支持范围从 vLLM-Ascend `v0.20.0` 开始。低于该版本的组合不再作为问题定位、兼容适配和回归验证范围；profiling、Metrics 等其他功能的版本范围以各自资料为准。
 
 | 组件 | 最低支持版本 | 要求 |
 |---|---|---|
@@ -398,7 +400,7 @@ Tracing 用于缩小问题所在阶段；若需要分析算子、kernel、HCCL�
 
 #### 4. 标准分析步骤
 
-Tracing 不依赖 Metrics 才能开始分析。根据已有信息选择入口：
+Tracing 不依赖 Metrics 即可开始分析。根据已有信息选择入口：
 
 - 已知 Trace ID 或 request ID：直接搜索目标请求。
 - 已知故障时间或服务日志：按服务、时间、操作名和最小时长筛选 Trace。
@@ -499,7 +501,7 @@ PY
 | `pkill -9 386` 无法停止 PID 386 | `pkill` 参数是名称模式；按 PID 使用 `kill -TERM 386` |
 | Perfetto JSON 是空数组 | Forwarder 未运行、尚未在其启动后产生新 Hook Span，或 vLLM 未开启原生 OTLP tracing；启动 Forwarder 后再发一次真实推理 |
 | Jaeger 可用但 Perfetto 文件不存在 | 两个出口独立；检查 vLLM 容器内 Forwarder 进程和日志 |
-| vLLM 无法识别 NPU | 不要将 `VLLM_PLUGINS` 限制为单个 msserviceprofiler 插件；同时检查 `ASCEND_RT_VISIBLE_DEVICES` |
+| vLLM 无法识别 NPU | 不要将 `VLLM_PLUGINS` 限制为单个 msServiceProfiler 插件；同时检查 `ASCEND_RT_VISIBLE_DEVICES` |
 | Jaeger Trace 只有 1～2 个 Span | 检查上下文传播、Span Links 和 `request.ids`；不要直接宣称完整请求链通过 |
 
 ## 异常场景说明

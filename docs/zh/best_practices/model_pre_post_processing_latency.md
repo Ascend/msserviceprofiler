@@ -1,5 +1,7 @@
 # 模型前后处理耗时过长
 
+本文档介绍模型前后处理耗时过长问题，通过 `msServiceProfiler` 采集全链路 timeline 定位前处理各环节耗时，确认 Tokenizer encode 未启用缓存是主要瓶颈，适用于在 A2 上部署对话模型服务、需排查 TTFT 偏高的用户。
+
 ## 问题背景
 
 大模型推理服务的一条请求可拆分为三个阶段：前处理（Tokenizer 编码）、模型推理（Prefill + Decode）、后处理（Detokenizer 解码）。其中前/后处理在 CPU 侧执行，涉及文本编码/解码、特殊 token 处理、chat template 渲染等操作。当输入 prompt 较长（>10000 tokens）或服务处于多轮对话场景时，前后处理的 CPU 耗时可能超过模型推理耗时，成为端到端延迟的主要瓶颈。
@@ -15,7 +17,7 @@
 - prompt 越长，TTFT 中的空闲占比越高：2000 prompt 时空闲约 60ms，8000 prompt 时空闲约 250ms
 - 并发请求下，前后处理排队等待现象明显——后续请求的前处理需等待前序请求后处理完成后才能开始
 
-<div align="center"><img src="./figures/profiler_model_time_consume.png" /></div>
+<div align="center"><img src="./figures/profiler_model_time_consume.png" alt="单请求TTFT耗时拆分图，前处理与后处理合计占比约六成，模型Prefill阶段仅占四成"/></div>
 
 > 实际 TTFT 450ms，其中模型 Prefill 仅 180ms，前处理占用约 250ms，后处理占用约 20ms。前后处理合计占 TTFT 的 60%。
 
@@ -37,13 +39,13 @@
 
 - Chat template 渲染：将原始文本套入对话模板
 - Tokenizer encode：将文本转为 token id 序列
-- 输入 tensor 构造与传输：将 token ids 拷贝到 Device 侧
+- 输入 Tensor 构造与传输：将 token ids 拷贝到 Device 侧
 
 Prefill 完成后同样存在一段 CPU 后处理区间：
 
 - Detokenizer decode：将首个 output token id 转为文本
 
-<div align="center"><img src="./figures/profiler_model_request_link.png" /></div>
+<div align="center"><img src="./figures/profiler_model_request_link.png" alt="MindStudio Insight单请求全链路timeline，呈现请求到达至首token输出前的CPU前处理与后处理区间"/></div>
 
 > 前处理耗时 250ms 占据 TTFT 的 55.6%，期间 NPU 完全空闲。后处理 20ms 占比不大，但在流式输出场景下每 token 都需 detokenize，累积开销可观。
 
@@ -51,7 +53,7 @@ Prefill 完成后同样存在一段 CPU 后处理区间：
 
 从导出的 CSV 中筛选前处理相关函数，按耗时排序。
 
-<div align="center"><img src="./figures/profiler_model_time_usage.png" /></div>
+<div align="center"><img src="./figures/profiler_model_time_usage.png" alt="前处理各环节耗时排序图，Tokenizer encode 占比最高，其次为 chat template 渲染与 tensor 传输"/></div>
 
 关键发现：
 
@@ -61,7 +63,7 @@ Prefill 完成后同样存在一段 CPU 后处理区间：
 - 其他（参数校验、memory pinning 等）约 15ms（6%）
 
 进一步分析不同 prompt 长度下的前处理耗时变化：
-<div align="center"><img src="./figures/profiler_model_prompt_length_trend.png" /></div>
+<div align="center"><img src="./figures/profiler_model_prompt_length_trend.png" alt="不同prompt长度下前处理耗时趋势图，耗时随长度近似线性增长，说明Tokenizer encode未做并行或缓存"/></div>
 
 > 前处理耗时与 prompt 长度呈近似线性关系，说明 Tokenizer encode 是主要瓶颈，且未采用并行分词或缓存优化。
 
@@ -81,6 +83,6 @@ Prefill 完成后同样存在一段 CPU 后处理区间：
 ## 定位方法论总结
 
 1. TTFT 异常偏高时，先通过 `msServiceProfiler` 采集全链路 timeline，确认 Prefill 前是否存在 CPU 空闲区间。
-2. 通过 MindStudio Insight 定位前处理中各环节（Tokenizer encode、chat template、tensor 传输）的耗时占比。
+2. 通过 `MindStudio Insight` 定位前处理中各环节（Tokenizer encode、chat template、Tensor 传输）的耗时占比。
 3. 对比不同 prompt 长度下的前处理耗时，判断是否存在线性增长特征。
 4. 对比冷热请求的前处理耗时，判断 Tokenizer 缓存是否生效。

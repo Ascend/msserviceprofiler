@@ -61,11 +61,11 @@
 
 **注意事项<a name="section1725701319"></a>**
 
-- 服务化调优工具的acl\_task\_time开关与msprof工具的动态采集功能存在冲突，建议不要同时使用。msprof工具的动态采集功能相关介绍请参见《[动态采集性能数据](https://gitcode.com/cann/oam-tools/blob/master/docs/zh/user_guide/profiling/msprof_cmd/dynamically.md)》。
+- 服务化调优工具的acl\_task\_time开关与msProf工具的动态采集功能存在冲突，建议不要同时使用。msProf工具的动态采集功能相关介绍请参见《[动态采集性能数据](https://gitcode.com/cann/oam-tools/blob/master/docs/zh/user_guide/profiling/msprof_cmd/dynamically.md)》。
 
 **使用示例<a name="section1541662513115"></a>**
 
-1. 创建采集配置文件。服务化性能数据采集通过json配置文件，配置采集数据的开关、保存路径等。
+1. 创建采集配置文件。服务化性能数据采集通过JSON配置文件，配置采集数据的开关、保存路径等。
    - 自动创建：该文件支持自动创建，在[2](#li177905365245)过程中配置SERVICE\_PROF\_CONFIG\_PATH环境变量后，运行MindIE Motor服务可自动创建默认配置的json文件。
 
    - 手动创建：该json配置文件可以在任意路径下新建，此处以ms\_service\_profiler\_config.json文件名为例，配置文件格式如下：
@@ -79,7 +79,7 @@
      }
      ```
 
-     **表 1**  参数说明
+     **表 1** 参数说明
 
      | 参数                     | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 是否必选 |
      | ------------------------ |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------| -------- |
@@ -88,9 +88,9 @@
      | profiler_level           | 数据采集等级，取值为INFO。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 否       |
      | host_system_usage_freq   | CPU和内存系统指标采集频率，默认关闭不采集。范围为整数1~50，单位Hz，表示每秒采集的次数。设置为-1时关闭采集该指标。<br/>开启该功能可能占用较大内存，不建议修改。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 否       |
      | npu_memory_usage_freq    | NPU Memory使用率指标的采集频率，默认关闭不采集。范围为整数1~50，单位Hz，表示每秒采集的次数。设置为-1时关闭采集该指标。<br/>开启该功能可能占用较大内存，不建议修改。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 否       |
-     | acl_task_time            | 开启采集算子下发耗时、算子执行耗时数据的开关，取值为：<br/>0：关闭。默认值，配置为0或其他非法值均表示关闭。<br/>1：开启。该功能开启时调用aclprofCreateConfig接口的ACL_PROF_TASK_TIME_L0参数。<br/>2：开启基于MSPTI接口的数据落盘。该功能开启时调用MSPTI接口进行性能数据采集，需要在拉起服务前配置如下环境变量：export LD_PRELOAD={INSTALL_DIR}/lib64/libmspti.so<br/>{INSTALL_DIR}请替换为CANN软件安装后文件存储路径。以root安装举例，则安装后文件存储路径为：/usr/local/Ascend/cann。<br/>3：开启基于Torch Profiler接口的数据落盘。<br/>以上aclprofCreateConfig接口及MSPTI接口详细介绍请参见《[性能调优工具用户指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0031.html)》。该功能开启时会占用一定的设备性能，导致采集的性能数据不准确，建议在模型执行耗时异常时开启，用于更细致的分析。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 否       |
+     | acl_task_time            | 开启采集算子下发耗时、算子执行耗时数据的开关，取值为：<br/>0：关闭。默认值，配置为0或其他非法值均表示关闭。<br/>1：开启。该功能开启时调用aclprofCreateConfig接口的ACL_PROF_TASK_TIME_L0参数。<br/>2：开启基于msPTI接口的数据落盘。该功能开启时调用msPTI接口进行性能数据采集，需要在拉起服务前配置如下环境变量：export LD_PRELOAD={INSTALL_DIR}/lib64/libmspti.so<br/>{INSTALL_DIR}请替换为CANN软件安装后文件存储路径。以root安装举例，则安装后文件存储路径为：/usr/local/Ascend/cann。<br/>3：开启基于Torch Profiler接口的数据落盘。<br/>以上aclprofCreateConfig接口及MSPTI接口详细介绍请参见《[性能调优工具用户指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0031.html)》。该功能开启时会占用一定的设备性能，导致采集的性能数据不准确，建议在模型执行耗时异常时开启，用于更细致的分析。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 否       |
      | acl_prof_task_time_level | 设置性能数据采集的Level等级和时长，取值为：<br/>L0：Level0等级，表示采集算子下发耗时、算子执行耗时数据。与L1相比，由于不采集算子基本信息数据，采集时性能开销较小，可更精准统计相关耗时数据。等同于aclDataTypeConfig参数配置ACL_PROF_MSPROFTX、ACL_PROF_TASK_TIME_L0。<br/>L1：Level1等级，采集AscendCL接口的性能数据，包括Host与Device之间、Device间的同步异步内存复制时延；采集算子下发耗时、算子执行耗时数据以及算子基本信息数据，提供更全面的性能分析数据。等同于aclDataTypeConfig参数配置ACL_PROF_MSPROFTX、ACL_PROF_TASK_TIME、ACL_PROF_ACL_API。<br/>{time}：采集时长，取值范围为1~999的正整数，单位s。<br/>默认未配置本参数，表示采集L0数据，且采集到程序执行结束。配置其他非法值时取默认值。采集的Level等级和时长可同时配置，例如"acl_prof_task_time_level": "L1;10"。<br/>目前Torch Profiler不支持采集时长{time}配置。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 否       |
-     | aclDataTypeConfig        | 用户选择如下多个宏进行逻辑或，每个宏表示某一类性能数据，取值为：<br/>以下采集项的结果数据可参见《[采集数据说明](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0046.html)》，但具体采集结果请以实际情况为准。以下采集项一次可以配置一个或多个，例如："aclDataTypeConfig": "ACL_PROF_ACL_API"或"aclDataTypeConfig": "ACL_PROF_ACL_API, ACL_PROF_TASK_TIME"。<br/>ACL_PROF_ACL_API：表示采集接口的性能数据，包括Host与Device之间、Device间的同步异步内存复制时延等。<br/>ACL_PROF_TASK_TIME：采集算子下发耗时、算子执行耗时数据以及算子基本信息数据，提供更全面的性能分析数据。<br/>ACL_PROF_TASK_TIME_L0：采集算子下发耗时、算子执行耗时数据。与ACL_PROF_TASK_TIME相比，由于不采集算子基本信息数据，采集时性能开销较小，可更精准统计相关耗时数据。<br/>ACL_PROF_OP_ATTR：控制采集算子的属性信息，当前仅支持aclnn算子。ACL_PROF_AICORE_METRICS：表示采集AI Core性能指标数据，逻辑或时必须包括该宏，aicoreMetrics入参处配置的性能指标采集项才有效。<br/>ACL_PROF_TASK_MEMORY：控制CANN算子的内存占用情况采集开关，用于优化内存使用。单算子场景下，按照GE组件维度和算子维度采集算子内存大小及生命周期信息（单算子API执行方式不采集GE组件内存）；静态图和静态子图场景下，在算子编译阶段按照算子维度采集算子内存大小及生命周期信息。<br/>ACL_PROF_AICPU：表示采集AI CPU任务的开始、结束数据。<br/>ACL_PROF_L2CACHE：表示采集L2 Cache数据。<br/>ACL_PROF_HCCL_TRACE：控制通信数据采集开关。<br/>ACL_PROF_TRAINING_TRACE：控制迭代轨迹数据采集开关。<br/>ACL_PROF_RUNTIME_API：控制runtime api性能数据采集开关。<br/>ACL_PROF_MSPROFTX：获取用户和上层框架程序输出的性能数据。可在采集进程内（aclprofStart接口、aclprofStop接口之间）调用如下两种接口开启记录应用程序执行期间特定事件发生的时间跨度，并写入性能数据文件，再使用msprof工具解析该文件，并导出展示性能分析数据：<br/>mstx API（MindStudio Tools Extension API）接口详细操作请参见《[mstx API使用示例](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0142.html)》。msproftx扩展接口详细操作请参见“更多特性 > Profiling性能数据采集”。<br/>默认未配置本参数，以acl_prof_task_time_level参数配置为L0为准。 | 否       |
+     | aclDataTypeConfig        | 用户选择如下多个宏进行逻辑或，每个宏表示某一类性能数据，取值为：<br/>以下采集项的结果数据可参见《[采集数据说明](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0046.html)》，但具体采集结果请以实际情况为准。以下采集项一次可以配置一个或多个，例如："aclDataTypeConfig": "ACL_PROF_ACL_API"或"aclDataTypeConfig": "ACL_PROF_ACL_API, ACL_PROF_TASK_TIME"。<br/>ACL_PROF_ACL_API：表示采集接口的性能数据，包括Host与Device之间、Device间的同步异步内存复制时延等。<br/>ACL_PROF_TASK_TIME：采集算子下发耗时、算子执行耗时数据以及算子基本信息数据，提供更全面的性能分析数据。<br/>ACL_PROF_TASK_TIME_L0：采集算子下发耗时、算子执行耗时数据。与ACL_PROF_TASK_TIME相比，由于不采集算子基本信息数据，采集时性能开销较小，可更精准统计相关耗时数据。<br/>ACL_PROF_OP_ATTR：控制采集算子的属性信息，当前仅支持aclnn算子。ACL_PROF_AICORE_METRICS：表示采集AI Core性能指标数据，逻辑或时必须包括该宏，aicoreMetrics入参处配置的性能指标采集项才有效。<br/>ACL_PROF_TASK_MEMORY：控制CANN算子的内存占用情况采集开关，用于优化内存使用。单算子场景下，按照GE组件维度和算子维度采集算子内存大小及生命周期信息（单算子API执行方式不采集GE组件内存）；静态图和静态子图场景下，在算子编译阶段按照算子维度采集算子内存大小及生命周期信息。<br/>ACL_PROF_AICPU：表示采集AI CPU任务的开始、结束数据。<br/>ACL_PROF_L2CACHE：表示采集L2 Cache数据。<br/>ACL_PROF_HCCL_TRACE：控制通信数据采集开关。<br/>ACL_PROF_TRAINING_TRACE：控制迭代轨迹数据采集开关。<br/>ACL_PROF_RUNTIME_API：控制Runtime API性能数据采集开关。<br/>ACL_PROF_MSPROFTX：获取用户和上层框架程序输出的性能数据。可在采集进程内（aclprofStart接口、aclprofStop接口之间）调用如下两种接口开启记录应用程序执行期间特定事件发生的时间跨度，并写入性能数据文件，再使用msProf工具解析该文件，并导出展示性能分析数据：<br/>msTX API（MindStudio Tools Extension API）接口详细操作请参见《[mstx API使用示例](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0142.html)》。msproftx扩展接口详细操作请参见“更多特性 > Profiling性能数据采集”。<br/>默认未配置本参数，以acl_prof_task_time_level参数配置为L0为准。 | 否       |
      | aclprofAicoreMetrics     | AI Core性能指标采集项，取值为：以下采集项的结果数据可参见《[op_summary（算子详细信息）](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0067.html)》，但具体采集结果请以实际情况为准。以下采集项一次只能配置一个，例如："aclprofAicoreMetrics": "ACL_AICORE_PIPE_UTILIZATION"。<br/>ACL_AICORE_PIPE_UTILIZATION：计算单元和搬运单元耗时占比。<br/>ACL_AICORE_MEMORY_BANDWIDTH：外部内存读写类指令占比。<br/>ACL_AICORE_L0B_AND_WIDTH：内部内存读写类指令占比。ACL_AICORE_RESOURCE_CONFLICT_RATIO：流水线队列类指令占比。<br/>ACL_AICORE_MEMORY_UB：内部内存读写指令占比。ACL_AICORE_L2_CACHE：读写cache命中次数和缺失后重新分配次数。<br/>ACL_AICORE_NONE = 0xFF<br/>默认值为ACL_AICORE_PIPE_UTILIZATION。<br/>仅当aclDataTypeConfig配置了ACL_PROF_AICORE_METRICS后，本接口的配置才能生效。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 否       |
      | api_filter               | 对性能数据进行过滤，配置该参数可自定义采集配置的API性能数据，例如传入“matmul”会落盘所有API数据中name字段包含matmul的性能数据。str类型，区分大小写，多个不同的筛选目标用“；”隔开，默认为空，表示落盘所有数据。<br/>仅当acl_task_time参数值为2时生效。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 否       |
      | kernel_filter            | 对性能数据进行过滤，配置该参数可自定义采集配置的Kernel性能数据，例如传入“matmul”会落盘所有Kernel数据中name字段包含matmul的性能数据。str类型，区分大小写，多个不同的筛选目标用“；”隔开，默认为空，表示落盘所有数据。<br/>仅当acl_task_time参数值为2时生效。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 否       |
@@ -99,7 +99,7 @@
      | torch_prof_stack         | 采集算子调用栈信息，包括框架层及CPU算子层的调用信息。取值为：<br/>false：关闭。默认值。<br/>true：开启。<br/>开启该配置前需要配置acl_task_time参数值为3。开启该配置后会引入额外的性能膨胀。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 否       |
      | torch_prof_modules       | 采集modules层级的Python调用栈信息，即框架层的调用信息。取值为：<br/>false：关闭。默认值。<br/>true：开启。<br/>开启该配置前需要配置acl_task_time参数值为3。开启该配置后会引入额外的性能膨胀。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 否       |
      | torch_prof_step_num      | 采集的step轮数。取值为大于等于0的整数，默认值为0（表示采集所有step）。<br/>开启该配置前需要配置acl_task_time参数值为3。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 否       |
-     | profiler_step_num        | 控制算子和服务化采集的step步数。取值为大于0的整数。配置为0或者其他非法值均会关闭整个服务化采集进程。采集步数确认：<br> &#8226; MindIE通过确认forward点的个数确定该参数配置是否生效。<br> &#8226; vllm通过modelRunnerExec点的个数确定该参数配置是否生效。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 否        |
+     | profiler_step_num        | 控制算子和服务化采集的step步数。取值为大于0的整数。配置为0或者其他非法值均会关闭整个服务化采集进程。采集步数确认：<br> &#8226; MindIE通过确认forward点的个数确定该参数配置是否生效。<br> &#8226; vLLM通过modelRunnerExec点的个数确定该参数配置是否生效。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 否        |
 
 2. <a name="li177905365245"></a>执行采集数据。
 
@@ -125,11 +125,11 @@
     >服务化性能数据采集支持运行时动态启停。动态启停指在启动采集任务后，执行采集操作过程中可以随时启动和暂停采集。
     >动态启停场景主要为以下三种：
     >- <a name="li0321112752816"></a>关闭到开启。启动MindIE Motor服务前，json配置文件中“enable”字段设置为0，运行MindIE Motor服务后修改文件中“enable”字段为1，日志中打印开启采集功能的相关信息：
-    > ![](../figures/1_zh-cn_image_0000002450063397.png)
+    > ![修改enable字段为1后日志打印开启采集功能的提示信息](../figures/1_zh-cn_image_0000002450063397.png)
     >- 开启到关闭。启动MindIE Motor服务前，json配置文件中“enable”字段设置为1，运行MindIE Motor服务后修改文件中“enable”字段为0，日志中打印关闭采集功能的相关信息：
-    > ![](../figures/zh-cn_image_0000002512312449.png)
+    > ![修改enable字段为0后日志打印关闭采集功能的提示信息](../figures/zh-cn_image_0000002512312449.png)
     >- 修改json配置文件内容，但“enable”字段未更改，采集功能运行状态不变，日志中打印相关信息：
-    > ![](../figures/zh-cn_image_0000002480352568.png)
+    > ![enable字段未修改时日志打印采集功能运行状态不变的提示信息](../figures/zh-cn_image_0000002480352568.png)
 
 **输出说明<a name="section3518349616"></a>**
 
@@ -209,15 +209,15 @@ options参数说明请参见[参数说明](#section379581401015)。
 
 **参数说明<a name="section379581401015"></a>**
 
-**表 1**  参数说明
+**表 1** 参数说明
 
 | **参数**        | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                             |**是否必选**|
 |---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|
 | --input-path  | 指定性能数据所在路径，会遍历读取该路径下所有名为msproftx.db、ascend_service_profiler_*.db和ms_service_*.db的数据库。                                                                                                                                                                                                                                                                                                                                                                          |是|
 | --output-path | 指定解析后文件生成路径，默认为当前路径下的output目录。                                                                                                                                                                                                                                                                                                                                                                                                                                 |否|
 | --log-level   | 设置日志级别，取值为：<br>&#8226; debug：调试级别。该级别的日志记录了调试信息，便于开发人员或维护人员定位问题。<br>&#8226; info：正常级别。记录工具正常运行的信息。默认值。<br>&#8226; warning：警告级别。记录工具和预期的状态不一致，但不影响整个进程运行的信息。<br>&#8226; error：一般错误级别。<br>&#8226; critical：严重错误级别。<br>&#8226; fatal：致命错误级别。                                      |否|
-| --format      | 设置性能数据输出文件的导出格式，取值为：<br/>csv：表示只导出csv格式的结果文件。一般用于原始落盘数据量过大（通常为>10GB）场景，仅导出该格式文件可减少数据解析耗时，该格式文件包含每轮请求调度耗时、模型执行耗时、KVCache显存占用情况等。<br/>json：表示只导出json格式的结果文件。一般用于仅需使用trace数据进行分析的场景，仅导出该格式文件可减少数据解析耗时，该格式文件包含服务化框架推理全过程Timeline图。<br/>db：表示只导出db格式的结果文件。一般用于仅通过MindStudio Insight工具分析结果数据场景，该格式文件包含全量数据解析结果，可直接在MindStudio Insight中完全展示。<br/>不使用format则默认全部导出，可以配置一个或多个参数，配置示例：--format db，--format db csv。<br/>若数据采集时，配置acl_task_time参数值为2，则解析结果文件仅支持导出json和db格式。 |否|
-| --span        | 导出指定span数据至output/span_info目录，使用方法： <br/>1、不使用span则默认不导出span数据；<br/>2、使用--span 默认导出forward.csv、BatchSchedule.csv文件；<br/>3、--span 可以配置一个或多个参数，配置示例：--span sample Execute，则除forward.csv、BatchSchedule.csv文件外，额外导出sample.csv、Execute.csv文件。取值可参考MindStudio Insight工具打开性能数据输出文件中Timeline图的span信息。<br/>详细介绍请参考[span_info 目录说明](#span_info目录)                                                                                                                                                   |否|
+| --format      | 设置性能数据输出文件的导出格式，取值为：<br/>csv：表示只导出csv格式的结果文件。一般用于原始落盘数据量过大（通常为>10GB）场景，仅导出该格式文件可减少数据解析耗时，该格式文件包含每轮请求调度耗时、模型执行耗时、KVCache显存占用情况等。<br/>json：表示只导出json格式的结果文件。一般用于仅需使用trace数据进行分析的场景，仅导出该格式文件可减少数据解析耗时，该格式文件包含服务化框架推理全过程Timeline图。<br/>db：表示只导出db格式的结果文件。一般用于仅通过MindStudio Insight工具分析结果数据场景，该格式文件包含全量数据解析结果，可直接在MindStudio Insight中完全展示。<br/>不使用--format则默认全部导出，可以配置一个或多个参数，配置示例：--format db，--format db csv。<br/>若数据采集时，配置acl_task_time参数值为2，则解析结果文件仅支持导出json和db格式。 |否|
+| --span        | 导出指定span数据至output/span_info目录，使用方法：<br/>1、不使用--span则默认不导出span数据；<br/>2、使用--span 默认导出forward.csv、BatchSchedule.csv文件；<br/>3、--span 可以配置一个或多个参数，配置示例：--span sample Execute，则除forward.csv、BatchSchedule.csv文件外，额外导出sample.csv、Execute.csv文件。取值可参考MindStudio Insight工具打开性能数据输出文件中Timeline图的span信息。<br/>详细介绍请参考[span_info 目录说明](#span_info目录)                                                                                                                                                   |否|
 
 **使用示例<a name="section246434914919"></a>**
 
@@ -237,7 +237,7 @@ python3 -m ms_service_profiler.parse --input-path ${PATH}/prof_dir/
 
 ms\_service\_profiler.parse解析生成的结果如下。
 
-**表 1**  采集domain域与解析结果对照表<a name="section269581401015"></a>
+**表 1** 采集domain域与解析结果对照表<a name="section269581401015"></a>
 
 |解析结果|采集domain域|
 |--|--|
@@ -257,7 +257,7 @@ ms\_service\_profiler.parse解析生成的结果如下。
 
 > [!NOTE]
 >
->上表中未列出acl\_prof\_task\_time\_level、aclDataTypeConfig和aclprofAicoreMetrics参数采集数据的解析结果，这三个参数的详细结果介绍请参见《[采集数据说明](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0046.html)》和《[op\_summary（算子详细信息)](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0067.html)》，但具体采集结果请以实际情况为准。其中op\_statistic\_\*.csv和op\_summary\_\*.csv文件会在--output-path参数指定目录下的PROF\_XXX目录落盘；而其他由这三个参数采集的性能数据文件仍保存在prof\_dir参数指定路径的PROF\_XXX/mindstudio\_profiler\_output目录下。
+>上表中未列出acl\_prof\_task\_time\_level、aclDataTypeConfig和aclprofAicoreMetrics参数采集数据的解析结果，这三个参数的详细结果介绍请参见《[采集数据说明](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0046.html)》和《[op\_summary（算子详细信息）](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0067.html)》，但具体采集结果请以实际情况为准。其中op\_statistic\_\*.csv和op\_summary\_\*.csv文件会在--output-path参数指定目录下的PROF\_XXX目录落盘；而其他由这三个参数采集的性能数据文件仍保存在prof\_dir参数指定路径的PROF\_XXX/mindstudio\_profiler\_output目录下。
 
 包括如下文件：
 
@@ -267,14 +267,14 @@ ms\_service\_profiler.parse解析生成的结果如下。
 
 其中含有下述数据库表，具体作用如下：
 
-**表 2**  profiler.db
+**表 2** profiler.db
 
 |Table名称|含义|
 |--|--|
 |batch|用于在MindStudio Insight展示batch表格数据。|
 |decode_gen_speed|用于生成decode阶段，服务化数据不同时刻吞吐的token平均时延折线图。|
 |first_token_latency|用于生成服务化框架首token时延折线图。|
-|kvcache|用于生成服务化kvcache显存使用情况折线图可视化。|
+|kvcache|用于生成服务化KVCache显存使用情况折线图可视化。|
 |prefill_gen_speed|用于生成prefill阶段，服务化数据不同时刻吞吐的token平均时延折线图。|
 |req_latency|用于生成服务化框架请求端到端时延折线图。|
 |request_status|用于生成服务化采集数据不同时刻请求状态折线图。|
@@ -287,7 +287,7 @@ ms\_service\_profiler.parse解析生成的结果如下。
 |process|用于在trace图显示二级泳道数据。|
 |thread|用于在trace图显示三级泳道数据。|
 |slice|用于在trace图显示色块数据。|
-|pd_split_kvcache|用于在MindStudio Insight展示PD分离场景下D节点拉取kvcache表格数据（只在PD分离场景下涉及）。|
+|pd_split_kvcache|用于在MindStudio Insight展示PD分离场景下D节点拉取KVCache表格数据（只在PD分离场景下涉及）。|
 |pd_split_communication|用于在MindStudio Insight展示PD分离场景下PD节点通信的表格数据（只在PD分离场景下涉及）。|
 |ep_balance|记录DeepSeek专家模型服务化推理时，基于MSPTI采集的GroupedMatmul算子负载不均的分析结果。|
 |moe_analysis|记录DeepSeek专家模型服务化推理时，基于MSPTI采集的MoeDistributeCombine算子和MoeDistributeDispatch算子快慢卡分析结果。|
@@ -303,7 +303,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 记录服务化推理batch为粒度的详细数据。
 
-**表 3**  batch.csv
+**表 3** batch.csv
 
 |字段|说明|
 |--|--|
@@ -317,8 +317,8 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 |batch_size|记录组batch过程中的总batch大小。|
 |prefill_batch_size|记录调度过程中prefill阶段的batch大小。|
 |decode_batch_size|记录调度过程中decode阶段的batch大小。|
-|total_blocks|记录KVCache总内存块的数量，从原始TotalBlocks获取。当前仅支持vllm场景。|
-|used_blocks|记录调度后实际占用内存块的数量，计算方式total_blocks - free_blocks。当前仅支持vllm场景。|
+|total_blocks|记录KVCache总内存块的数量，从原始TotalBlocks获取。当前仅支持vLLM场景。|
+|used_blocks|记录调度后实际占用内存块的数量，计算方式total_blocks - free_blocks。当前仅支持vLLM场景。|
 |free_blocks|记录调度执行后剩余可用内存块的数量，从原始FreeBlocksAfter字段获取。当前仅支持vllm场景。|
 |blocks_allocated|记录本次调度操作消耗的KVCache资源，计算方式FreeBlocksBefore - FreeBlocksAfter。当前仅支持vllm场景。|
 |blocks_freed|记录本次调度操作释放的KVCache资源，计算方式FreeBlocksAfter - FreeBlocksBefore。当前仅支持vllm场景。|
@@ -340,7 +340,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 在投机推理场景下自动生成，记录每条 request 在每个时间步的投机推理数据。
 
-**表 3-2**  spec_decode.csv
+**表 3-2** spec_decode.csv
 
 |字段|说明|
 |--|--|
@@ -493,7 +493,7 @@ PD分离部署场景及概念详细介绍请参见[PD分离服务部署](https:/
 
 ### **span\_info目录**
 
-Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推理服务中一个基础流程。 span_info 目录存储不同类型 Span 的性能数据，默认包含前向推理数据 forward.csv、批处理调度数据 BatchSchedule.csv。 支持自定义配置多种 span 类型，导出数据包含执行耗时、机器、进程标识等字段。以BatchSchedule.csv为例。
+Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推理服务中一个基础流程。span_info 目录存储不同类型 Span 的性能数据，默认包含前向推理数据 forward.csv、批处理调度数据 BatchSchedule.csv。支持自定义配置多种 span 类型，导出数据包含执行耗时、机器、进程标识等字段。以BatchSchedule.csv为例。
 
 **表 13** BatchSchedule.csv
 
@@ -520,7 +520,7 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 |{Decoder Layer}（列取值）|该文件中的列取值为各个Device运行的模型Decoder Layer层的序号。|
 
 **图1** ep\_balance.png<a name="fig86411261854"></a>
-![](../figures/ep_balance-png.png "ep_balance-png")
+![ep_balance耗时热力图，横轴为各Device的Process ID、纵轴为模型的Decoder Layer层，像素越亮表示耗时越久](../figures/ep_balance-png.png "ep_balance-png")
 
 ### **moe\_analysis.csv**
 
@@ -538,7 +538,7 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 |CI Upper|该Device上MoeDistributeCombine算子和MoeDistributeDispatch算子之和的上2.5%分位数。|
 
 **图 2** moe\_analysis.png<a name="fig106051734569"></a>
-![](../figures/moe_analysis-png.png "moe_analysis-png")
+![moe_analysis耗时箱线图，横轴为各Device的Process ID、纵轴为算子耗时之和，标注均值与上下2.5%分位点](../figures/moe_analysis-png.png "moe_analysis-png")
 
 ### **\{host\_name\}\_eplb\_\{i\}\_summed\_hot\_map\_by\_expert.png**
 
@@ -547,10 +547,10 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 - host\_name表示所在的设备名称。
 - i表示MindIE开启动态负载均衡场景时，服务化profiling采集周期内，负载均衡表更新的次数；不开启动态负载均衡时，i为0。
 
-**图 3**  热力图<a name="fig732654205612"></a>
-![](../figures/热力图.png "热力图")
+**图3** 热力图<a name="fig732654205612"></a>
+![专家热点信息热力图，横轴为专家编号、纵轴为模型的MoE层，像素亮度越高表示该专家热度越高](../figures/热力图.png "热力图")
 
-横轴为专家编号，纵轴代表模型的moe层。
+横轴为专家编号，纵轴代表模型的MoE层。
 
 专家编号为模型实例中，Rank\_id从小到大排序，每个Rank内按照顺序进行编号，例如16张卡，每张卡17个专家，专家编号为42的专家代表Rank\_2（第三张卡）的expert\_7（第8个专家）。
 
@@ -561,8 +561,8 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 - host\_name表示所在的设备名称。
 - i表示MindIE开启动态负载均衡场景时，服务化profiling采集周期内，负载均衡表更新的次数；不开启动态负载均衡时，i为0。
 
-**图 4**  热力图<a name="fig455912215212"></a>
-![](../figures/热力图-0.png "热力图-0")
+**图4** 热力图<a name="fig455912215212"></a>
+![专家热点信息热力图，横轴为Rank_ID、纵轴为模型的MoE层，亮度越高表示该卡热度越高](../figures/热力图-0.png "热力图-0")
 
 横轴为Rank\_ID，纵轴代表模型的MoE层。
 
@@ -575,7 +575,7 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 - 该图需要开启MindIE的动态负载均衡特性才会生成。
 
 **图5** 热力图<a name="fig1161912109318"></a>
-![](../figures/热力图-1.png "热力图-1")
+![专家热点信息热力图，横轴为模型专家编号（共享专家排在最后）、纵轴为模型的MoE层](../figures/热力图-1.png "热力图-1")
 
 横轴为模型的专家编号，其中共享专家编号排列在最后，纵轴代表模型的MoE层。
 
@@ -584,7 +584,7 @@ Span 是分布式追踪（Tracing）中的最小性能监视单元，对应推�
 专家负载不均折线图，[图6](#fig3559155015275)从时间维度上展示模型专家负载不均的程度。
 
 **图6** 专家负载不均折线图<a name="fig3559155015275"></a>
-![](../figures/专家负载不均折线图.png "专家负载不均折线图")
+![专家负载不均折线图，横轴为推理轮数tokens num、纵轴为balance ratio，红色虚线标记负载均衡表变化时刻](../figures/专家负载不均折线图.png "专家负载不均折线图")
 
 横坐标tokens num表示模型推理的轮数，纵坐标balance ratio表示基于专家热度使用标准差统计得出的模型负载不均的程度。
 
@@ -639,24 +639,24 @@ cd grafana-v11.3.0/bin/
 配置Windows代理时，需添加Linux设备IP前缀（例如 `90.90.*;90.91.*`）。在浏览器中访问 `http://<Linux设备IP>:3000/` 即可打开Grafana的Web端，初始账号与密码均为 `admin`。
 
 **图 1** Grafana示意图<a name="fig133211037409"></a>
-![](../figures/Grafana示意图.png "Grafana示意图")
+![在浏览器访问Grafana Web端后显示的Grafana首页界面](../figures/Grafana示意图.png "Grafana示意图")
 
 **使用示例<a name="section20198154975911"></a>**
 
 1. 新建Data sources，如[图2 Data source](#fig119691547124112)所示。
 
     **图2** Data source<a name="fig119691547124112"></a>
-    ![](../figures/Data-source.png "Data-source")
+    ![Grafana中新建Data sources的菜单入口界面](../figures/Data-source.png "Data-source")
 
     data source类型选择SQLite类型，如[图3 Add data source](#fig17555112919480)所示。
 
     **图3** Add data source<a name="fig17555112919480"></a>
-    ![](../figures/Add-data-source.png "Add-data-source")
+    ![Add data source页面中选择SQLite类型数据源的选项界面](../figures/Add-data-source.png "Add-data-source")
 
     将解析生成的SQLite数据库文件profiler.db连接到Grafana，并记录datasource uid，如[图4 Data sources](#fig15266174254917)所示。
 
     **图4** Data sources<a name="fig15266174254917"></a>
-    ![](../figures/Data-sources.png "Data-sources")
+    ![连接profiler.db后Data sources页面显示并可记录datasource uid的界面](../figures/Data-sources.png "Data-sources")
 
 2. 新建dashboard，导入折线图。
 
@@ -667,25 +667,25 @@ cd grafana-v11.3.0/bin/
     >{version}为CANN软件包版本，支持CANN 8.1.RC1及之后的版本。
 
     **图 5** uid示意图<a name="fig51134371917"></a>
-    ![](../figures/uid示意图.png "uid示意图")
+    ![profiler_visualization.json中datasource的uid字段修改位置示意](../figures/uid示意图.png "uid示意图")
 
     > [!NOTE]
     >
     >json文件末尾的uid用于唯一标记此dashboard，这里不用修改；title用于给此dashboard命名，默认为Profiler Visualization。
 
     **图 6** json示意图<a name="fig761123319212"></a>
-    ![](../figures/json示意图.png "json示意图")
+    ![json文件末尾uid与title字段的位置示意](../figures/json示意图.png "json示意图")
 
 3. 新建dashboard，将修改后的json文件内容粘贴导入，即可在Dashboards中找到相对应名称的dashboard。
 
     **图 7** Dashboards<a name="fig94901561348"></a>
-    ![](../figures/Dashboards.png "Dashboards")
+    ![导入json后Dashboards列表中出现对应名称dashboard的界面](../figures/Dashboards.png "Dashboards")
 
     **图 8** Import dashboard<a name="fig944016531767"></a>
-    ![](../figures/Import-dashboard.png "Import-dashboard")
+    ![Import dashboard页面中粘贴json文件内容完成导入的操作界面](../figures/Import-dashboard.png "Import-dashboard")
 
     **图 9** 设置参数<a name="fig82151013079"></a>
-    ![](../figures/设置参数.png "设置参数")
+    ![导入dashboard时为该dashboard设置名称与参数值的输入界面](../figures/设置参数.png "设置参数")
 
 **可视化结果<a name="section16851525949"></a>**
 
@@ -698,7 +698,7 @@ cd grafana-v11.3.0/bin/
 |Batch_Size_curve|BatchSchedule过程中每个batch包含的请求数量折线图。根据时间排序，区分prefill和decode。|
 |Batch_Token_curve|BatchSchedule过程中的总Token数折线图。区分prefill和decode。|
 |Request_Status_curve|服务中处于不同状态下的队列大小随时间变化的折线图。|
-|Kvcache_usage_percent_curve|所有请求Kvcache使用率随时间变化折线图。包含所有请求的Kvcache使用率情况。|
+|Kvcache_usage_percent_curve|所有请求KVCache使用率随时间变化折线图。包含所有请求的Kvcache使用率情况。|
 |First_Token_Latency_curve|所有请求首token时延随时间变化折线图。包含所有请求首token时延的平均值avg，分位值p99、p90、p50等。|
 |Prefill_Generate_Speed_Latency_curve|所有请求prefill阶段，不同时刻吞吐的token平均时延随时间变化折线图。包含所有请求不同时刻吞吐的token平均时延的平均值avg，分位值p99、p90、p50等。|
 |Decode_Generate_Speed_Latency_curve|所有请求decode阶段，不同时刻吞吐的token平均时延随时间变化折线图。包含所有请求不同时刻吞吐的token平均时延的平均值avg，分位值p99、p90、p50等。|
@@ -713,7 +713,7 @@ cd grafana-v11.3.0/bin/
     纵轴：记录对应batch的batch size，区分prefill batch和decode batch。
 
     **图 10** Batch_Size_curve<a name="fig11458160171513"></a>
-    ![](../figures/Batch-Size-by-Batch-ID.png "Batch-Size-by-Batch-ID")
+    ![Batch_Size_curve折线图，横轴为按执行时间排序的第x个batch、纵轴为batch size，区分prefill与decode](../figures/Batch-Size-by-Batch-ID.png "Batch-Size-by-Batch-ID")
 
 - Request_Status_curve
 
@@ -724,7 +724,7 @@ cd grafana-v11.3.0/bin/
     纵轴：当前时刻处于该状态的队列大小。
 
     **图 11** Request_Status_curve<a name="fig332101019263"></a>
-    ![](../figures/Request-Status.png "Request-Status")
+    ![Request_Status_curve折线图，横轴为运行时间、纵轴为waiting、running、swapped状态的队列大小](../figures/Request-Status.png "Request-Status")
 
 - Kvcache_usage_percent_curve
 
@@ -735,7 +735,7 @@ cd grafana-v11.3.0/bin/
     纵轴：所有请求KVCache使用率的变化情况。单位：%。
 
     **图 12** Kvcache_usage_percent_curve<a name="fig248583622618"></a>
-    ![](../figures/Kvcache-usage-percent.png "Kvcache-usage-percent")
+    ![Kvcache_usage_percent_curve折线图，横轴为运行时间、纵轴为所有请求的KVCache使用率](../figures/Kvcache-usage-percent.png "Kvcache-usage-percent")
 
 - First_Token_Latency_curve
 
@@ -746,7 +746,7 @@ cd grafana-v11.3.0/bin/
     纵轴：所有请求首token时延的平均值avg、分位值p99、p90、p50、最小值min。单位：μs。
 
     **图 13** First\_Token\_Latency\_curve<a name="fig51649142712"></a>
-    ![](../figures/first_token_latency.png "first_token_latency")
+    ![First_Token_Latency_curve折线图，横轴为运行时间、纵轴为首token时延的avg与p99、p90、p50分位值](../figures/first_token_latency.png "first_token_latency")
 
 - Prefill\_Generate\_Speed\_Latency\_curve
 
@@ -757,7 +757,7 @@ cd grafana-v11.3.0/bin/
     纵轴：所有请求prefill阶段不同时刻吞吐的token平均时延的平均值avg，分位值p99、p90、p50。单位：token/s。
 
     **图 14** Prefill\_Generate\_Speed\_Latency\_curve<a name="fig162756333277"></a>
-    ![](../figures/prefill_generate_speed_latency.png "prefill_generate_speed_latency")
+    ![Prefill_Generate_Speed_Latency_curve折线图，横轴为运行时间、纵轴为prefill阶段token平均时延的avg与分位值](../figures/prefill_generate_speed_latency.png "prefill_generate_speed_latency")
 
 - Decode\_Generate\_Speed\_Latency\_curve
 
@@ -768,7 +768,7 @@ cd grafana-v11.3.0/bin/
     纵轴：所有请求decode阶段不同时刻吞吐的token平均时延的平均值avg，分位值p99、p90、p50。单位：token/s。
 
     **图 15** Decode\_Generate\_Speed\_Latency\_curve<a name="fig413355815278"></a>
-    ![](../figures/decode_generate_speed_latency.png "decode_generate_speed_latency")
+    ![Decode_Generate_Speed_Latency_curve折线图，横轴为运行时间、纵轴为decode阶段token平均时延的avg与分位值](../figures/decode_generate_speed_latency.png "decode_generate_speed_latency")
 
 - Request\_Latency\_curve
 
@@ -779,7 +779,7 @@ cd grafana-v11.3.0/bin/
     纵轴：所有请求端到端时延的平均值avg、分位值p99、p90、p50。单位：μs。
 
     **图 16** Request\_Latency\_curve<a name="fig7181141962810"></a>
-    ![](../figures/request_latency.png "request_latency")
+    ![Request_Latency_curve折线图，横轴为运行时间、纵轴为请求端到端时延的avg与p99、p90、p50分位值](../figures/request_latency.png "request_latency")
 
 ## 扩展功能<a name="ZH-CN_TOPIC_0000002254643849"></a>
 

@@ -23,7 +23,7 @@
         name: str = "vllm-inference-optimization"
     ```
 
-2. 注册settings初始化函数
+2. 注册Settings初始化函数
 
     在自己的Python项目里面添加注册函数，实现注册Settings初始化，例如：
 
@@ -79,8 +79,7 @@
 
 ### 自定义性能测试工具
 
-1. 继承ms_serviceparam_optimizer.optimizer.benchmark.BenchmarkInterface，实现data_field property，get_performance_index方法等。
-例如：
+1. 继承ms_serviceparam_optimizer.optimizer.benchmark.BenchmarkInterface，实现data_field property、get_performance_index方法等。例如：
 
     ```python
     class ms_serviceparam_optimizer.optimizer.benchmark.BenchmarkInterface():
@@ -126,7 +125,7 @@
     将自定义内容的注册函数添加到入口组'ms_serviceparam_optimizer.plugins'即可。
     可通过调用vllm_inference_optimization模块的register来注册，例如：
 
-    ```python
+    ```toml
     [project.entry-points.'ms_serviceparam_optimizer.plugins']
     vllm_inference_optimization = "vllm_inference_optimization:register"
     ```
@@ -134,7 +133,7 @@
 4. 安装插件
     入口设置为ms_serviceparam_optimizer.plugins，例如：
 
-    ```python
+    ```toml
     [project.entry-points.'ms_serviceparam_optimizer.plugins']
     vllm_inference_optimization="vllm_inference_optimization:register"
     ```

@@ -1,5 +1,7 @@
 # 模型性能劣化导致SLO劣化
 
+本文档介绍模型性能劣化导致SLO劣化的定位方法，涵盖从SLO指标恶化判断到算子级瓶颈定位的完整排查步骤、常见根因与解决方法，适用于需要排查服务化推理性能劣化的用户。
+
 ## 问题背景
 
 在服务化推理场景中，SLO（Service Level Objective，服务级别目标）是衡量服务质量的核心指标，通常包括首Token延迟（TTFT）、Token生成速度（TPS）、请求端到端时延（E2E Latency）、吞吐量（Throughput）等。当模型执行侧出现性能劣化时，会直接导致SLO指标恶化，影响用户体验和业务SLA。模型性能劣化可能由多种因素引起：算子执行效率下降、模型计算图编译优化失效、NPU显存不足导致Swap、模型版本升级引入性能回退、CANN版本变更导致算子性能变化、动态shape场景下编译缓存未命中、MoE模型专家负载不均等。昇腾NPU上，模型从GPU迁移后可能因算子适配差异、图编译策略不同、内存管理机制差异等原因出现性能劣化，需要通过系统化的定位手段逐层排查。
@@ -75,9 +77,9 @@ msserviceprofiler compare ./profiling_data/before ./profiling_data/after
 msserviceprofiler analyze --input-path=/path/to/input
 ```
 
-查看`batch_summary.csv`中prefill和decode执行时间的P50/P90/P99分位数，判断是否存在长尾。查看`request_summary.csv`中`first_token_latency(ms)`和`exec_time(ms)`的分布。查看`service_summary.csv`中`generate_token_speed`和`generate_all_token_speed`，确认整体吞吐是否下降。
+查看`batch_summary.csv`中Prefill和Decode执行时间的P50/P90/P99分位数，判断是否存在长尾。查看`request_summary.csv`中`first_token_latency(ms)`和`exec_time(ms)`的分布。查看`service_summary.csv`中`generate_token_speed`和`generate_all_token_speed`，确认整体吞吐是否下降。
 
-### 步骤 7：如果怀疑算子级别问题，用msprof工具进行算子级性能分析
+### 步骤 7：如果怀疑算子级别问题，用msProf工具进行算子级性能分析
 
 在采集时配置`acl_task_time`参数值为3，确保采集的性能数据文件目录中包含以`_ascend_pt`为后缀的算子数据文件。解析完成后使用msprof导出算子数据：
 
@@ -85,7 +87,7 @@ msserviceprofiler analyze --input-path=/path/to/input
 msprof --export=on --output=/path/to/output
 ```
 
-使用MindStudio Insight打开解析后的性能数据，在"算子耗时"面板中查看TOP耗时算子，定位性能瓶颈算子。
+使用MindStudio Insight打开解析后的性能数据，在“算子耗时”面板中查看TOP耗时算子，定位性能瓶颈算子。
 
 ### 步骤 8：如果怀疑MoE模型专家负载不均，采集eplb_observe domain数据
 
@@ -144,7 +146,7 @@ msprof --export=on --output=/path/to/output
 
 ### msServiceProfiler
 
-当前Profiler已能通过`batch.csv`和`forward.csv`分析模型执行耗时。建议在`batch.csv`中增加模型执行阶段的子阶段拆解字段（如"数据下发耗时"、"算子执行耗时"、"数据接收耗时"），便于直接定位执行瓶颈子环节。增加与历史数据的自动对比能力，当检测到模型执行耗时显著增加时，自动提示可能的劣化原因。在解析结果中增加SLO影响评估面板，自动计算模型执行耗时增加对TTFT、TPS等SLO指标的量化影响。
+当前Profiler已能通过`batch.csv`和`forward.csv`分析模型执行耗时。建议在`batch.csv`中增加模型执行阶段的子阶段拆解字段（如“数据下发耗时”、“算子执行耗时”、“数据接收耗时”），便于直接定位执行瓶颈子环节。增加与历史数据的自动对比能力，当检测到模型执行耗时显著增加时，自动提示可能的劣化原因。在解析结果中增加SLO影响评估面板，自动计算模型执行耗时增加对TTFT、TPS等SLO指标的量化影响。
 
 ### 服务化拆解工具
 

@@ -89,7 +89,7 @@ msserviceprofiler split
 | --log-level  | 日志级别，可选值debug,info,warning,error,fatal,critical，默认info  |否|
 | --prefill-batch-size  | 指定拆解的Prefill batch的batch_size大小，该值可以从batch.csv中的`batch_size`字段中获取，默认值为0，代表不执行 prefill性能拆解 |否|
 | --prefill-number  | 指定拆解的Prefill batch的数量，用于统计执行时间的最大值、最小值、平均值和标准差，默认值为1 |否|
-| --prefill-rid  | 指定拆解的Prefill batch的请求id，该值可以从request.csv 中的`http_rid`字段中获取，默认值为-1，代表不执行prefill性能拆解 |否|
+| --prefill-rid  | 指定拆解的Prefill batch的请求ID，该值可以从request.csv 中的`http_rid`字段中获取，默认值为-1，代表不执行prefill性能拆解 |否|
 | --decode-batch-size | 指定拆解的Decode batch的batch_size大小，该值可以从batch.csv中的`batch_size`字段中获取，默认值为0，代表不执行 decode性能拆解 |否|
 | --decode-number  | 指定拆解的Decode batch的数量，用于统计执行时间的最大值、最小值、平均值和标准差，默认值为1 |否|
 | --decode-rid  | 指定拆解的Decode batch的请求ID，该值可以从request.csv 中的`http_rid`字段中获取，默认值为-1，代表不执行decode性能拆解 |否|

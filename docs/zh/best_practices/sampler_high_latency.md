@@ -1,4 +1,6 @@
-# sampler执行耗时过长
+# Sampler执行耗时过长
+
+本文档介绍Sampler执行耗时过长的问题定位方法，涵盖问题现象、基于msServiceProfiler与MindStudio Insight的定位过程、问题根因与定位方法论，适用于排查大模型推理服务化Sampler阶段耗时问题的开发者。
 
 ## 【问题背景】
 
@@ -92,4 +94,4 @@
 
 4. **调整调度参数验证**：如果怀疑是调度频率过高导致采样开销被放大，可以尝试增大`max_num_batched_tokens`参数，观察P99延迟是否改善。如果改善，说明原始配置下采样步骤被过度频繁触发。
 
-5. **利用msprof进行算子级分析**：如果需要进一步定位到Sampler内部的哪个具体算子（如Softmax、TopK）耗时最高，可以使用msProf工具采集算子级别的Profiling数据，再通过MindStudio Insight的算子耗时面板定位TOP耗时算子。
+5. **利用msProf进行算子级分析**：如果需要进一步定位到Sampler内部的哪个具体算子（如Softmax、TopK）耗时最高，可以使用msProf工具采集算子级别的Profiling数据，再通过MindStudio Insight的算子耗时面板定位TOP耗时算子。

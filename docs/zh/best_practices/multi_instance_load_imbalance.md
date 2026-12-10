@@ -17,7 +17,7 @@
 - 热点实例KVCache使用率更高，`free_kvcache_blocks`更低。
 - 其他实例仍有空闲，但整体服务已经出现长尾时延。
 
-![](./figures/multi_instance_imbalance.png)
+![多实例负载不均示意图：少数热点实例请求数与KVCache使用率偏高，其余实例仍有空闲，整体出现长尾时延](./figures/multi_instance_imbalance.png)
 
 ## 定位过程
 

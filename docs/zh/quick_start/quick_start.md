@@ -134,7 +134,7 @@ python3 -m sglang.launch_server --model-path=/Qwen2.5-0.5B-Instruct --device npu
 
 ### 3. 数据采集<a name="li10670349115211"></a>
 
-服务部署成功之后，可以通过修改 `SERVICE_PROF_CONFIG_PATH` 对应配置文件中的字段来进行精准控制采集行为（此处仅以以下三个字段为例）：
+服务部署成功之后，可以通过修改 `SERVICE_PROF_CONFIG_PATH` 对应配置文件中的字段来精准控制采集行为（此处仅以以下三个字段为例）：
 
 ```json
 {
@@ -207,8 +207,8 @@ python3 -m sglang.launch_server --model-path=/Qwen2.5-0.5B-Instruct --device npu
 
 #### 4.2 调优分析
 
-解析后的性能数据包含db格式、csv格式和json格式，用户可以通过csv进行请求、调度等不同维度的快速分析，也可以通过MindStudio Insight工具导入db文件或者json文件进行可视化分析，详细操作和分析说明请参见《[MindStudio Insight工具用户指南](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/overview.md)》中的“[服务化调优](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/service_optimization.md)”章节。
+解析后的性能数据包含db格式、CSV格式和JSON格式，用户可以通过csv进行请求、调度等不同维度的快速分析，也可以通过MindStudio Insight工具导入db文件或者json文件进行可视化分析，详细操作和分析说明请参见《[MindStudio Insight工具用户指南](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/overview.md)》中的“[服务化调优](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/user_guide/service_optimization.md)”章节。
 
-根据MindStudio Insight工具的可视化呈现性能数据，如下图所示：
+根据MindStudio Insight工具的性能数据可视化呈现，如下图所示：
 
-![](../figures/zh-cn_image_0000002478067012.png)
+![MindStudio Insight工具服务化调优页面的性能数据可视化呈现，以图表形式展示解析后的性能数据](../figures/zh-cn_image_0000002478067012.png)

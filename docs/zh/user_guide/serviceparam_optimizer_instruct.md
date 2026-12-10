@@ -26,7 +26,7 @@
 **基本概念**
 
 - `MindIE`、`VLLM`：服务化框架，支持对模型进行服务化部署。
-- `AISBench`、`vllm_Benchmark`：推理性能评测工具，支持对服务化进行推理性能评测。
+- `AISBench`、`vllm_benchmark`：推理性能评测工具，支持对服务化进行推理性能评测。
 
 ## 产品支持情况<a name="ZH-CN_TOPIC_0000002479925980"></a>
 
@@ -97,11 +97,11 @@ pip uninstall ms_serviceparam_optimizer
 | 版本配套关系 |     CANN     |     框架     |
 |:-------------:|:------------:|:--------------:|
 |     MindIE当前版本      | CANN 8.3.RC2 | MindIE 2.2.RC1 |
-|     VLLM当前版本      | CANN 8.2.RC1 | VLLM 0.8.4 |
+|     vLLM当前版本      | CANN 8.2.RC1 | vLLM 0.8.4 |
 
 **约束**
 
-由于工具涉及使用MindIE镜像，需遵从其启动方式，PD分离场景中，MindIE使用k8s等技术，需用户自行注意相关风险。
+由于工具涉及使用MindIE镜像，需遵从其启动方式，PD分离场景中，MindIE使用K8s等技术，需用户自行注意相关风险。
 
 ## 快速入门
 
@@ -143,11 +143,11 @@ msserviceprofiler optimizer [options]
 |-d或--deploy_policy|可选|设置部署策略，即单机或多机部署，可取值：<br>&#8226;single：单机部署<br>&#8226;multiple：多机部署。<br/>默认值为`single`。|
 |--backup|可选|决定是否在寻优过程中备份数据，配置本参数表示开启备份，可取值：<br>&#8226;True：开启备份<br>&#8226;False：不开启备份。<br/>默认值为`False`。|
 |-b或--benchmark_policy|可选|指定测评工具，可取值：<br>&#8226;vllm_benchmark：使用vllm_benchmark作为测试工具 <br/>&#8226;ais_bench：使用AISBench作为测试工具<br/>默认值为`ais_bench`。<br/>用户需自行选择适配的推理框架以及测试框架。|
-|-e或--engine|可选|指定推理框架，可取值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用VLLM作为推理框架<br/>默认值为`mindie`。|
+|-e或--engine|可选|指定推理框架，可取值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用vLLM作为推理框架<br/>默认值为`mindie`。|
 |--pd|可选|指定推理框架模式PD竞争或PD分离，可取值：<br>&#8226;competition：pd竞争模式<br>&#8226;disaggregation：pd分离模式<br/>默认值为`competition`。|
 |-c或--config|可选|指定自定义配置文件路径（TOML格式）。支持以下三种形式：<br>&#8226;绝对路径：直接使用指定路径；<br>&#8226;相对路径（含目录分隔符）：相对于当前工作目录解析；<br>&#8226;仅文件名：在当前工作目录下查找。<br/>默认不指定，工具按预设路径顺序自动搜索配置文件。<br/>指定文件必须为有效 TOML 格式，且具有最高配置优先级。|
 
-**使用示例（mindie服务化参数寻优）**
+**使用示例（MindIE服务化参数寻优）**
 
 1. 修改配置文件：启动寻优前需用户按照实际情况配置[`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml)，包括寻优参数、测评工具参数、服务化参数。参考[配置文件说明](#配置文件说明)章节完成配置。
 
@@ -165,7 +165,7 @@ msserviceprofiler optimizer [options]
     msserviceprofiler optimizer
     ```
 
-**使用示例（vllm服务化参数寻优）**
+**使用示例（vLLM服务化参数寻优）**
 
 1. 修改配置文件：启动寻优前需用户按照实际情况配置[`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml)，包括寻优参数、测评工具参数、服务化参数。参考[配置文件说明](#配置文件说明)章节完成配置。
 2. 如果需要设置环境变量作用于mindie/vllm服务，只需在运行工具前设置环境变量即可，例如：
@@ -182,7 +182,7 @@ msserviceprofiler optimizer [options]
     msserviceprofiler optimizer -e vllm
     ```
 
-    若在VLLM场景下使用`vllm_benchmark`测评工具可参考：
+    若在vLLM场景下使用`vllm_benchmark`测评工具可参考：
 
     ```bash
     msserviceprofiler optimizer -e vllm -b vllm_benchmark
@@ -207,13 +207,13 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 
 **输出说明**
 
-自动寻优完成后，输出csv格式的结果文件，在当前目录下生成result/store文件夹存放。详情介绍请参见[输出结果文件说明](#输出结果文件说明)。
+自动寻优完成后，输出CSV格式的结果文件，在当前目录下生成result/store文件夹存放。详情介绍请参见[输出结果文件说明](#输出结果文件说明)。
 
 ## 仿真模式
 
 **功能说明**
 
-仿真模式注重速度及资源占用，调动所有模块快速、精确地预测各组参数的吞吐，在较低NPU资源占用的前提下给出服务化参数推荐值。
+仿真模式注重速度及资源占用，调用所有模块快速、精确地预测各组参数的吞吐，在较低NPU资源占用的前提下给出服务化参数推荐值。
 
 **注意事项**
 
@@ -239,7 +239,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 |---|---|---|
 |-i或--input|必选|输入数据目录，这里所需的数据即profiling的输出路径。|
 |-o或--output|可选|输出目录，建议输出在ms_serviceparam_optimizer下面创建一个/result/latency_model目录来存放。若未指定则会在当前目录下生成。|
-|-t或--type|可选|框架类型，可选值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用VLLM作为推理框架<br/>默认值为`mindie`。|
+|-t或--type|可选|框架类型，可选值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用vLLM作为推理框架<br/>默认值为`mindie`。|
 
 **optimizer寻优参数说明**
 
@@ -249,7 +249,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 |-d或--deploy_policy|可选|设置部署策略，即单机或多机部署，可取值：<br>&#8226;single：单机部署<br>&#8226;multiple：多机部署。<br/>默认值为`single`。|
 |--backup|可选|决定是否在寻优过程中备份数据，配置本参数表示开启备份，可取值：<br>&#8226;True：开启备份<br>&#8226;False：不开启备份。<br/>默认值为`False`。|
 |-b或--benchmark_policy|可选|指定测评工具，可取值：<br>&#8226;vllm_benchmark：使用vllm_benchmark作为测试工具 <br/>&#8226;ais_bench：使用AISBench作为测试工具<br/>默认值为`ais_bench`。<br/>用户需自行选择适配的推理框架以及测试框架。|
-|-e或--engine|可选|指定推理框架，可取值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用VLLM作为推理框架<br/>默认值为`mindie`。|
+|-e或--engine|可选|指定推理框架，可取值：<br>&#8226;mindie：使用MindIE作为推理框架<br>&#8226;vllm：使用vLLM作为推理框架<br/>默认值为`mindie`。|
 |--pd|可选|指定推理框架模式PD竞争或PD分离，可取值：<br>&#8226;competition：pd竞争模式<br>&#8226;disaggregation：pd分离模式<br/>默认值为`competition`。|
 
 **使用示例**
@@ -290,7 +290,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 | time_to_first_token | TTFT时延，单位为秒。 |
 | time_per_output_token | TPOT时延，单位为秒。 |
 | success_rate | 测试返回请求成功率。 |
-| throughput | 测试吞吐，单位为请求数/秒。 |
+| throughput | 测试吞吐，单位为请求数每秒。 |
 | CONCURRENCY | 并发数。 |
 | REQUESTRATE | 发送速率。 |
 | error | 记录这次参数没有正常执行的原因，在发生错误时记录。 |
@@ -299,7 +299,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 | fitness | 寻优算法优化值，该值越小代表该组参数效果越好 |
 | num_prompts | 记录这次寻优测评工具发送的请求数。 |
 
-其余列为对应的MindIE或VLLM的config.toml参数。
+其余列为对应的MindIE或vLLM的config.toml参数。
 
 ## 附录
 
@@ -308,7 +308,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 **寻优参数**： `n_particles`（寻优种子数）、`iters`（迭代轮次数）、`tpot_slo`（`time_per_output_token`的限制时延）等。
 用户可根据预估时间来自行配置种子和迭代次数。我们单个种子使用时间为拉起服务+测试数据的时间。比如用户拉起服务+完成测试需9-10分钟，且愿意用8小时来进行寻优，则一共可跑约50个种子，建议用户配置5 * 10，即设置种子数为10，迭代次数为5，种子数为迭代次数的2倍左右。
 
-> **注意**：以下寻优参数均为必填项，不可删除或省略，否则运行时会报错。
+> **注意**：以下寻优参数中除 `sample_size` 外均为必填项，不可删除或省略，否则运行时会报错。
 
 |参数|可选/必选|说明|
 |---|---|---|
@@ -336,7 +336,7 @@ msserviceprofiler optimizer -e vllm -b vllm_benchmark -c ../configs/vllm_config.
 
 |参数|可选/必选|说明|
 |---|---|---|
-|host|必选| 主机ip，需与`[vllm.command]`中的`host`保持一致，可设为`127.0.0.1`。|
+|host|必选| 主机IP，需与`[vllm.command]`中的`host`保持一致，可设为`127.0.0.1`。|
 |port|必选| 端口号，需与`[vllm.command]`中的`port`保持一致。|
 |model|必选| 模型路径，需与`[vllm.command]`中的`model`保持一致。|
 |served_model_name|必选| 模型名称，需与`[vllm.command]`中的`served_model_name`保持一致。|
@@ -596,7 +596,7 @@ value = "--compilation-config '{\"cudagraph_mode\": \"FULL_DECODE_ONLY\"}'"
 others = "$COMPILATION_CONFIG"
 ```
 
-**日志检测**：检查日志中出现的异常信息，区分致命错误和可重试错误，实现智能错误处理和重试机制。可检测的错误类型包括内存溢出（OOM）、设备故障（NPU）、网络错误和IO错误等。致命错误（如OOM、NPU故障）会立即停止调度器，可重试错误（如网络抖动、IO失败）会触发自动重试（最多3次）。
+**日志检测**：检查日志中出现的异常信息，区分致命错误和可重试错误，实现智能错误处理和重试机制。可检测的错误类型包括内存溢出（OOM）、设备故障（NPU）、网络错误和I/O错误等。致命错误（如OOM、NPU故障）会立即停止调度器，可重试错误（如网络抖动、IO失败）会触发自动重试（最多3次）。
 
 |参数|可选/必选|说明|
 |---|---|---|
@@ -623,7 +623,7 @@ io_error = ["file not found", "permission denied", "IO error"]
 
 ### PD分离寻优
 
-服务化自动寻优工具支持在MindIE的A2单机PD分离场景中进行参数寻优（仅支持轻量化模式），且需要k8s部署。需保证能正常使用k8s拉起MindIE服务。
+服务化自动寻优工具支持在MindIE的A2单机PD分离场景中进行参数寻优（仅支持轻量化模式），且需要K8s部署。需保证能正常使用K8s拉起MindIE服务。
 > [!NOTE]
 > 当前仅支持MindIE 2.2.RC1。
 
@@ -705,4 +705,4 @@ dtype_param = "default_p_rate"
 export MODELEVALSTATE_LEVEL=DEBUG
 ```
 
-对于每一轮的运行状态会进行输出，我们将具体的MindIE/VLLM日志重定向在/tmp目录下，可以根据打印信息获取具体文件路径查看MindIE/VLLM运行状态。
+对于每一轮的运行状态会进行输出，我们将具体的MindIE/vLLM日志重定向在/tmp目录下，可以根据打印信息获取具体文件路径查看MindIE/vLLM运行状态。

@@ -1,4 +1,6 @@
-# KVCache传输影响模型性能
+# KV Cache传输影响模型性能
+
+本文档介绍PD分离场景下KVCache传输影响模型性能的定位方法，涵盖问题现象、定位过程、根因分析与解决方法，适用于需要排查Decode节点请求等待时间偏高的用户。
 
 ## 问题背景
 
@@ -19,7 +21,7 @@
 
 ## 定位过程
 
-### 步骤1：用Profiler采集PD分离场景的通信和KVCache数据
+### 步骤1：用Profiler采集PD分离场景的通信和KV Cache数据
 
 在PD分离部署的多机多卡场景中，需要在各节点统一配置`ms_service_profiler_config.json`，设置`domain`为`"Request; KVCache; Communication; Schedule; ModelExecute"`，确保采集Communication和KVCache domain数据。采集完成后执行解析：
 

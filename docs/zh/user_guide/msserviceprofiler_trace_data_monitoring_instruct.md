@@ -39,7 +39,7 @@ msServiceProfiler Trace采集MindIE Motor服务中的请求响应时间、响应
 > [!NOTE]
 >
 >针对Atlas A2训练系列产品/Atlas A2推理系列产品，当前仅支持该系列产品中的Atlas 800I A2推理服务器。
->针对Atlas推理系列产品，当前仅支持该系列产品中的Atlas 300I Duo推理卡+Atlas 800 推理服务器（型号：3000）。
+>针对Atlas推理系列产品，当前仅支持该系列产品中的Atlas 300I Duo推理卡+Atlas 800推理服务器（型号：3000）。
 
 ## 使用前准备<a name="ZH-CN_TOPIC_0000002486482024"></a>
 
@@ -84,7 +84,7 @@ msServiceProfiler Trace转发数据最大支持400并发，超过400并发可能
     | 环境变量名 | 说明 |
     |------------|------|
     | `MS_PROFILER_AUTO_TRACE` | 当请求头中没有传递 trace_id 时，是否自动生成 trace_id。设置为 `1` 时开启自动生成；未设置或设置为其他值时不生成。 |
-    | `MS_PROFILER_SAMPLE_RATE` | 设置采样频率，仅对自动生成 `trace_id` 的请求生效。该值为正整数 N，表示每 N 次请求采样 1 次。若未设置或设置为非正整数，则不采样。 |
+    | `MS_PROFILER_SAMPLE_RATE` | 设置采样率，仅对自动生成 `trace_id` 的请求生效。该值为正整数 N，表示每 N 次请求采样 1 次。若未设置或设置为非正整数，则不采样。 |
     | `MS_PROFILER_SAMPLE_ERROR` | 是否仅上报错误的请求（适用于所有请求）。设置为 `1` 时仅上报错误 Span；未设置或设置为其他值时上报所有请求。 |
 
     ```bash
@@ -110,7 +110,7 @@ msServiceProfiler Trace转发数据最大支持400并发，超过400并发可能
 
 在[启动Trace转发进程](#启动trace转发进程)前，需要通过环境变量设置目标采集服务器。
 
-当前支持以下四种协议配置。
+当前支持以下四种协议配置：
 
 - HTTP
 
@@ -194,7 +194,7 @@ vLLM 已通过 `--otlp-traces-endpoint` 开启原生 Tracing 后，如需附加�
 python -m ms_service_profiler.trace --perfetto-output /path/to/hook_tracing.json
 ```
 
-启动Trace转发进程使用的用户需要和启动MindIE Motor服务的用户一致，且在同网络命名空间中（同docker或同host）。
+启动Trace转发进程使用的用户需要和启动MindIE Motor服务的用户一致，且在同网络命名空间中（同Docker或同host）。
 
 **输出说明<a name="section738017254237"></a>**
 
@@ -294,7 +294,7 @@ curl http://127.0.0.1:1025/v1/chat/completions \
 完成[发送请求](#发送请求)后，可以在支持OTLP协议的开源监测平台（例如Jaeger，须先开启Jaeger平台服务）查看可视化结果，示例如下。
 
 **图 1** 可视化结果<a name="fig485163113451"></a>
-![](../figures/可视化结果.png "可视化结果")
+![Jaeger监测平台中Trace数据的可视化结果，展示调用链各Span的耗时及服务、网络、状态信息](../figures/可视化结果.png "可视化结果")
 
 字段说明如下：
 

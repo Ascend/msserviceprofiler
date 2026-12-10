@@ -1,5 +1,7 @@
 # msServiceProfiler安装指南
 
+本文档介绍msServiceProfiler的安装方式，涵盖在线安装、离线安装与源码安装三种方式，并说明安装后的验证、卸载与升级操作，适用于需要在昇腾NPU环境中安装并使用msServiceProfiler的用户。
+
 <br>
 
 ## 1. 安装说明

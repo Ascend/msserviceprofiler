@@ -232,7 +232,7 @@ PROF(waitSpan.SpanEnd());
 
 采集队列深度和异步命中次数。
 
-```C++
+```cpp
 PROF(INFO, Metric("asyncQueueDepth", asyncQueueDepth).MetricScope("scheduler", rankId).Launch());
 PROF(INFO, MetricInc("asyncDispatchCount", 1).MetricScope("rank", rankId).Launch());
 ```

@@ -129,7 +129,7 @@
   | generate_token_speed(token/s)  | 每秒输出Token数，单位token/s。 |
   | generate_all_token_speed(token/s) | 每秒处理Token数，单位token/s（输入输出总数）。 |
   | 指标数据（行表头）  |-|
-  | Value | 具体数值 |
+  | Value | 具体数值。 |
 
 - 采集domain域与解析结果对照表
 

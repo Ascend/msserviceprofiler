@@ -1,5 +1,7 @@
 # 模型推理请求等待时间过长
 
+本文档介绍模型推理请求等待时间过长问题，使用msServiceProfiler采集Request和BatchSchedule数据定位等待时间来源并给出优化方案，适用于大模型推理服务化场景下需要排查请求等待时间的用户。
+
 ## 场景说明
 
 在大模型推理服务化场景中，请求从进入服务到开始执行模型推理之间，通常会经过网关转发、请求入队、批处理组batch、Prefill执行、Decode调度、结果回传等阶段。若请求等待时间过长，用户侧会表现为首Token延迟升高、端到端时延P99变差、低负载下响应不稳定或高负载下排队持续堆积。
@@ -69,7 +71,7 @@ ms_service_profiler_parse --input-path ${PROF_DIR} --output-path ${OUTPUT_DIR} -
 
 若框架中已有自定义调度逻辑，可增加请求排队、组batch、外部依赖和模型执行前后的Span与Metric。
 
-```C++
+```cpp
 auto enqueueSpan = PROF(INFO, SpanStart("RequestEnqueue"));
 
 // 请求入队、鉴权、参数解析等逻辑
@@ -144,7 +146,7 @@ Prefill阶段通常计算量大，Decode阶段需要持续迭代。如果调度�
 - 对短请求设置更高调度优先级，减少短请求被长上下文请求阻塞的概率。
 - 在高并发下限制单轮Prefill占用，避免Decode被长期饿死。
 - 对长上下文或超长输出请求单独分桶，避免拖慢普通请求队列。
-- 结合BatchSchedule.csv观察prefill和decode batch的时间分布，确认调度调整是否降低排队时间。
+- 结合BatchSchedule.csv观察Prefill和Decode batch的时间分布，确认调度调整是否降低排队时间。
 
 ### 同步阻塞或外部依赖拖慢主线程
 

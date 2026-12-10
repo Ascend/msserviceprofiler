@@ -1,5 +1,7 @@
 # 框架调度下发不同步
 
+本文档介绍框架调度下发不同步问题的定位与优化方法，通过msServiceProfiler采集调度链路数据判断FrameworkSchedule、HostSubmit、DeviceExecute等阶段的瓶颈位置，并按业务一致性要求选择优化方案，适用于PD分离、多节点并发推理场景的推理服务性能优化人员。
+
 ## 场景说明
 
 在大模型推理服务化场景中，框架侧通常需要完成请求入队、批处理调度、Host侧任务下发、Device侧执行、跨节点或跨卡同步等流程。若不同节点或不同Device的任务下发节奏不一致，可能出现快慢卡、同步等待时间异常、首Token时延抖动、吞吐下降等问题。
@@ -93,7 +95,7 @@ PROF(INFO, Event("AfterGlobalSync"));
 
 跨线程或跨模块链路可使用Link关联请求ID，避免只看到局部耗时。
 
-```C++
+```cpp
 PROF(INFO, Link("request_in_scheduler", "request_in_executor"));
 ```
 
@@ -164,7 +166,7 @@ PROF(INFO, Link("request_in_scheduler", "request_in_executor"));
 请求入队 -> schedule线程构造batch -> HostSubmit异步下发 -> generator线程消费结果 -> 触发下一轮Decode
 ```
 
-### Pipeline调度策略不匹配
+### pipeline调度策略不匹配
 
 **原因**
 
@@ -191,7 +193,7 @@ PROF(INFO, Link("request_in_scheduler", "request_in_executor"));
 
 ## 优化验证
 
-优化后重新采集相同压测流量下的性能数据，并对比以下指标。
+优化后重新采集相同压测流量下的性能数据，并对比以下指标：
 
 | 指标 | 期望结果 |
 | --- | --- |
@@ -217,7 +219,7 @@ PROF(INFO, Link("request_in_scheduler", "request_in_executor"));
 | 允许弱一致性 | 优先采用异步调度，使用Future机制或双线程架构降低关键路径同步。 |
 | 要求强一致性 | 保留同步屏障，增加调度分区数M，优化Host统一下发和Device执行对齐。 |
 | 跨节点快慢卡明显 | 重点优化分布式调度策略，缩小各rank HostSubmit和DeviceExecute开始时间差。 |
-| 复杂依赖场景 | 使用BSP超步同步控制一致性，超步内部结合工作窃取或局部异步执行。 |
+| 复杂依赖场景 | 使用BSP超步同步控制全局一致性，超步内部结合工作窃取或局部异步执行。 |
 | 高并发尾时延异常 | 调整关键线程QoS，拆分全局锁，增加队列背压和优先级控制。 |
 
 ## 总结

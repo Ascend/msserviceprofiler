@@ -1,8 +1,10 @@
-# scheduler耗时过长
+# Scheduler耗时过长
+
+本文档介绍推理服务中调度器耗时过长的定位与优化方法，按指标观测、Profiler采集、Timeline确认和Tracing下钻逐层定界瓶颈，适用于需要排查推理服务调度瓶颈的开发者。
 
 ## 问题背景
 
-在服务化推理场景中，调度器（Scheduler）负责将到达的推理请求按一定策略组Batch并下发到NPU执行。当调度器自身耗时占比过高时，会导致NPU设备空闲等待，整体吞吐下降、请求排队时间增加。在Host Bound场景下（如小模型推理、Decode阶段），单个算子的Host下发时间超过Device执行时间后，调度开销成为系统瓶颈。调度策略配置不当、动态调度优先级切换、组Batch逻辑复杂以及未启用匹配的图模式调度或模型下沉，都会增加scheduler耗时。
+在服务化推理场景中，调度器（Scheduler）负责将到达的推理请求按一定策略组Batch并下发到NPU执行。当调度器自身耗时占比过高时，会导致NPU设备空闲等待，整体吞吐下降、请求排队时间增加。在Host Bound场景下（如小模型推理、Decode阶段），单个算子的Host下发时间超过Device执行时间后，调度开销成为系统瓶颈。调度策略配置不当、动态调度优先级切换、组Batch逻辑复杂以及未启用匹配的图模式调度或模型下沉，都会增加Scheduler耗时。
 
 ## 问题来源
 
@@ -96,7 +98,7 @@ msserviceprofiler split --input-path /path/to/input --decode-batch-size 1 --deco
 msserviceprofiler analyze --input-path=/path/to/input
 ```
 
-查看`batch_summary.csv`中prefill和decode的batch数量和执行时间统计，从服务整体维度判断调度效率。
+查看`batch_summary.csv`中Prefill和Decode的batch数量和执行时间统计，从服务整体维度判断调度效率。
 
 ## 问题根因
 

@@ -1,5 +1,7 @@
 # 服务化与纯模型性能差异过大
 
+本文档介绍服务化与纯模型性能差异过大的定位与调优方法，说明如何使用msServiceProfiler采集服务化链路数据定位性能差异来源，并给出参数、资源、通信和负载均衡方向的调优方案，适用于大模型推理调优人员。
+
 ## 场景说明
 
 在大模型推理调优中，通常会先使用纯模型方式获取模型在固定输入输出长度、固定batch size下的性能基准，再将模型部署到服务化框架中承接真实请求。若服务化场景的吞吐、首Token时延或Decode时延与纯模型基准差异过大，常见原因包括服务化参数未对齐、资源分配不足、通信配置异常、负载不均或序列长度配置过大。
@@ -200,7 +202,7 @@ maxSeqLen若按极端上限配置，例如设置为10000，但实际数据集最
 
 - 统计线上或压测数据集的真实输入输出长度分布，使用P99或实际最大值作为maxSeqLen配置依据。
 - 将maxSeqLen从过大的保守值调整为贴近真实负载的值，例如从10000调整为698。
-- 调整后观察Kvcache_usage_percent_curve、Batch_Size_curve和服务吞吐是否改善。
+- 调整后观察KVCache_usage_percent_curve、Batch_Size_curve和服务吞吐是否改善。
 - 若业务存在少量超长请求，可对超长请求单独路由或降级处理，避免拖累主服务实例。
 
 ## 优化验证
@@ -211,7 +213,7 @@ maxSeqLen若按极端上限配置，例如设置为10000，但实际数据集最
 | --- | --- | --- |
 | 纯模型基准 | 确认模型理论上限 | tokens/s、bs、输入输出长度 |
 | 参数调优 | 确认服务化batch是否打满 | Batch_Size_curve、batch.csv |
-| 内存调优 | 确认资源是否足够 | Kvcache_usage_percent、进程RSS、系统free_mem |
+| 内存调优 | 确认资源是否足够 | KVCache_usage_percent、进程RSS、系统free_mem |
 | 通信调优 | 确认Decode等待是否下降 | Communication Span、Decode_Generate_Speed_Latency |
 | 负载均衡 | 确认快慢卡是否收敛 | moe_analysis.csv、专家热点图 |
 | 端到端验证 | 确认用户侧收益 | First_Token_Latency、Request_Latency、吞吐 |

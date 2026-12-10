@@ -59,7 +59,7 @@ vLLM Service Profiler 适用于在 vLLM-Ascend 推理服务过程中进行性能
 在启动服务前，需要设置以下环境变量：
 
 - `SERVICE_PROF_CONFIG_PATH`：指定性能分析配置文件路径
-- `PROFILING_SYMBOLS_PATH`：指定符号配置文件路径
+- `PROFILING_SYMBOLS_PATH`：指定点位配置文件路径
 
 ```bash
 cd ${path_to_store_profiling_files}
@@ -182,7 +182,7 @@ msserviceprofiler parse --input-path=./ --output-path output
 - **参数访问**：直接使用参数名称，如 `request_id`
 - **返回值访问**：使用 `return` 关键字
 - **属性访问**：使用 `attr` 操作符，如 `obj | attr name`
-- **方法调用**：支持内置函数如 `len()`, `str()`, `int()`, `float()`
+- **方法调用**：支持内置函数如 `len()`、`str()`、`int()`、`float()`
 - **管道操作**：使用 `|` 连接多个操作步骤，表达式从左到右依次执行，每个操作符的输出作为下一个操作符的输入
 
 #### 配置示例
@@ -275,7 +275,7 @@ def custom_handler(original_func, this, *args, **kwargs):
 
 `chrome_tracing.json`时间轴效果图：
 
-![](../figures/vllm_profiler_custom_symbol_timeline_display.PNG)
+![chrome_tracing.json时间轴效果：自定义采集点位的请求处理与引擎执行事件按时间顺序排列展示](../figures/vllm_profiler_custom_symbol_timeline_display.PNG)
 
 ## 输出结果文件说明
 

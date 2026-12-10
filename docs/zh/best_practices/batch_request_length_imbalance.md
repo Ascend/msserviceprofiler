@@ -1,5 +1,7 @@
 # 同一batch内请求长度不均
 
+本文档介绍同一batch内请求长度不均导致服务化吞吐量下降的问题定位方法，通过msServiceProfiler采集全链路服务化数据并用MindStudio Insight对比Timeline定位到Decode被Prefill拖慢的根因，适用于基于MindIE LLM部署推理服务、需要排查服务化性能问题的用户。
+
 ## 【问题背景】
 
 某客户在昇腾A2集群上部署基于 MindIE LLM 的 LLaMA2-70B 推理服务，上线后压测发现：在固定并发数（QPS=20）下，服务化吞吐量只有预期值的 **55%** 左右，P99 TTFT 高达 **820ms**（SLA 约束 300ms），P99 TPOT 高达 **85ms**（SLA 约束 30ms）。但通过 `npu-smi info` 观察，NPU 平均利用率（AI Core）显示为 **78%**，AIPower 正常，温度未触发限频。表面看"硬件没跑满，业务侧却慢"——这是典型的服务化层调度问题。
@@ -21,10 +23,10 @@
 
 服务化调度层在 Continuous Batching 模式下，同一个 Decode batch 内混入了**刚刚完成 Prefill 的超长请求**和**已经在 Decode 阶段的若干短请求**。Decode 步的执行时间不再只取决于当前 batch 的平均长度，而被最长的那个 Prefill 主导，导致：
 
-- **短请求被拖慢**：原本应该在 ~25ms 内出一个 Token 的短请求，因为等长请求 Prefill 完成，实际等到 80-100ms 才出 token（TPOT 退化 3-4 倍）
+- **短请求被拖慢**：原本应该在 ~25ms 内出一个 token 的短请求，因为等长请求 Prefill 完成，实际等到 80-100ms 才出 token（TPOT 退化 3-4 倍）
 - **Decode 步时长周期性尖峰**：在 timeline 上，Decode 算子时长呈"短-长-短-长"锯齿状波动
 - **AI Core 利用率"虚高"**：NPU 一直在算（Prefill 阶段是计算密集型），但算的不是有效业务 token
-- **KV Cache 申请抖动**：长请求 Prefill 进来时，框架需要紧急申请大块 KV cache，导致调度器 stall，挤占后续请求的入队
+- **KV Cache 申请抖动**：长请求 Prefill 进来时，框架需要紧急申请大块 KV Cache，导致调度器 stall，挤占后续请求的入队
 
 **核心矛盾**：硬件利用率 78% 看上去不低，但**单位时间内的有效 token 产出**（output tokens/s）远低于预期。
 
@@ -113,16 +115,16 @@ python3 -m ms_service_profiler.parse \
 
 **预期看到**（**图 1：bad batch b-15892 timeline**）：
 
-<div align="center"><img src="./figures/bad_batch_timeline.png" /></div>
+<div align="center">![坏batch b-15892的Timeline：1个超长请求Prefill主导整批，Decode算子条带被拉长且首尾相连无边界](./figures/bad_batch_timeline.png)</div>
 
-- 8 个序列同处一个 decode 步：1 个长请求（prompt=4096）正在做 Prefill（黄绿色长条带，跨度约 140ms），其余 7 个短请求被 stall
+- 8 个序列同处一个 Decode 步：1 个长请求（prompt=4096）正在做 Prefill（黄绿色长条带，跨度约 140ms），其余 7 个短请求被 stall
 - 整批 Decode step 的算子条带**全部被拉成 ~180ms**，所有算子（Flash Attention、MLP、RMSNorm 等）几乎"无边界"地首尾相连
 - 没有任何一个 Decode step 落在 30ms 正常区间
 - 算子条带之间没有清晰的分隔，呈现"被压平"的形态
 
 **对比看**（**图 2：good batch b-16301 timeline**）：
 
-<div align="center"><img src="./figures/good_batch_timeline.png" /></div>
+<div align="center">![好batch b-16301的Timeline：6个长度相近请求均在Decode阶段，算子条带边界清晰、节奏稳定](./figures/good_batch_timeline.png)</div>
 
 - 6 个序列长度相近（256-512 tokens），都在 Decode 阶段，没有 Prefill 干扰
 - 每个 Decode step 时长约 **32ms**，算子条带边界清晰

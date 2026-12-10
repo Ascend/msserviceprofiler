@@ -36,7 +36,7 @@
 
 ## 函数原型<a name="section1121883194711"></a>
 
-```c++
+```cpp
 template <typename T>
 inline Profiler &Metric(const char *metricName, T value)
 ```

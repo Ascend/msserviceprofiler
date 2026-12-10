@@ -1,5 +1,7 @@
 # vLLM-Ascend 可观测性性能诊断指南
 
+本文档介绍vLLM-Ascend在线推理服务的可观测性性能诊断方法，基于Metrics与Tracing完成影响范围确认、请求级定位和单变量复测，适用于需要独立定位推理性能问题的开发者。
+
 ## 1. 文档目标
 
 本文给出一套基于 Metrics 和 Tracing 的性能问题诊断流程。完成本文操作后，开发者能够独立完成以下工作：
@@ -273,12 +275,12 @@ Histogram 的分位数按目标标签聚合时必须保留 `le`。平均耗时�
 
 | 指标组合 | 定界结论 | 下一步 |
 |---|---|---|
-| TTFT 升高；waiting 升高；模型执行稳定 | 请求耗时增加在模型执行之前 | 查 scheduler、KVCache 和同一 Trace/Perfetto 时间线空白区间 |
+| TTFT 升高；waiting 升高；模型执行稳定 | 请求耗时增加在模型执行之前 | 查 Scheduler、KVCache 和同一 Trace/Perfetto 时间线空白区间 |
 | waiting 升高；scheduler P99 升高；NPU 利用率低；model 耗时稳定 | 调度或 Host 路径是瓶颈 | 对比 scheduler Span 和 model Span |
 | free blocks 持续低位；分配失败增加；waiting 与 TTFT 同步升高 | KVCache 容量限制请求进入执行阶段 | 查长请求、并发、显存配置和实例偏斜 |
 | TPOT 升高；execute model 与 forward 同步升高；scheduler 稳定 | 模型执行阶段变慢 | 对比 model Span，继续下钻 Profiling |
 | execute model 升高；model runner 稳定 | Executor 外围存在额外耗时 | 查 IPC、同步和数据准备 |
-| output processor 升高；model 稳定 | 输出处理阶段变慢 | 查输出处理 Span、token 后处理和返回链路 |
+| output processor 升高；model 稳定 | 输出处理阶段变慢 | 查输出处理 Span、Token 后处理和返回链路 |
 | 只有部分 dp/rank 异常 | 局部负载或资源不均 | 对比异常与正常 dp/rank 的请求和 Token 规模 |
 
 “持续低位”和“升高”均以同负载正常窗口为基线，并要求异常覆盖连续采集点。单个采集点不作为根因证据。
