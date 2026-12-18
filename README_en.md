@@ -24,7 +24,7 @@ English | [简体中文](https://gitcode.com/Ascend/msserviceprofiler/blob/maste
 
 ## ℹ️ Overview
 
-MindStudio Service Profiler is a full-stack performance analysis and tuning tool designed specifically for large model inference services. Through non-intrusive collection, high-performance data persistence, and multi-dimensional correlation analysis, it helps users gain deep insight into the runtime performance of inference frameworks (such as MindIE, vLLM, and SGLang) on Ascend hardware and accurately locate performance bottlenecks.
+MindStudio Service Profiler is a full-stack performance analysis and tuning tool designed specifically for foundation model inference services. Through non-intrusive collection, high-performance data persistence, and multi-dimensional correlation analysis, it helps users gain deep insight into the runtime performance of inference frameworks (such as MindIE, vLLM, and SGLang) on Ascend hardware and accurately locate performance bottlenecks.
 
 ## ⚙️ Features
 

@@ -10,7 +10,7 @@ The user reported that a conversational model service was deployed on an A2, wit
 
 The issue can be reproduced consistently. For a single prompt containing 8,000 tokens:
 
-- TTFT is approximately 450 ms, significantly higher than the expected ~200 ms.
+- TTFT is approximately 450 ms, significantly higher than the expected approximately 200 ms.
 - The NPU has a noticeable idle waiting period of approximately 250 ms after the request arrives, during which no computation activity occurs.
 - As the prompt length increases, the proportion of idle time in TTFT also increases: approximately 60 ms of idle time for a 2,000-token prompt and approximately 250 ms for an 8,000-token prompt.
 - Under concurrent requests, significant queuing occurs during preprocessing and postprocessing: preprocessing of subsequent requests must wait for postprocessing of preceding requests to complete before it can start.

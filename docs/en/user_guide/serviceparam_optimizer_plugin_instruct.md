@@ -126,7 +126,7 @@ For example:
     Add your custom registration function to the entry point group 'ms_serviceparam_optimizer.plugins'.
     For example, to register the `register` function from the `vllm_inference_optimization` module:
 
-    ```python
+    ```toml
     [project.entry-points.'ms_serviceparam_optimizer.plugins']
     vllm_inference_optimization = "vllm_inference_optimization:register"
     ```
@@ -134,7 +134,7 @@ For example:
 4. Installing the Plugin
     Set the entry point to `ms_serviceparam_optimizer.plugins`. Example:
 
-    ```python
+    ```toml
     [project.entry-points.'ms_serviceparam_optimizer.plugins']
     vllm_inference_optimization="vllm_inference_optimization:register"
     ```

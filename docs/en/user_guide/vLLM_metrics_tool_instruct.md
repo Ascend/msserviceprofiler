@@ -38,7 +38,7 @@ The vLLM Serving Prometheus Metric Monitoring Tool enhances the native monitorin
 ### Environment Setup
 
 1. In the Ascend environment, install the matching CANN Toolkit and ops operator packages, and configure CANN environment variables. For details, see [CANN Installation Guide](https://www.hiascend.com/en/cann/download).
-2. Install vLLM and vLLM-Ascend. Verify that vLLM-Ascend can run properly and the metrics endpoint is accessible. For details, see [vLLM-Ascend Installation Guide](https://vllm-ascend.readthedocs.io/en/latest/installation.html).
+2. Install vLLM and vLLM-Ascend. Verify that vLLM-Ascend can run properly and the metrics endpoint is accessible. For details, see [vLLM-Ascend Installation Guide](https://docs.vllm.ai/projects/ascend/en/latest/getting_started/installation.html).
 
 ### Constraints
 
@@ -99,7 +99,7 @@ vllm serve Qwen/Qwen2.5-0.5B-Instruct &
 ```
 
 - `service_metrics_symbols.yaml` configures symbols. For details about how to customize symbols, see [Symbol Configuration User Guide](#symbol-configuration-user-guide).
-- 8000 is the default port for vLLM serving inference startup. This document uses port 8000 as an example. To change the serving startup port, you can use the `--port` command line parameter to specify a port when starting the vLLM service. For details, see [vllm serve Command Parameter Description](https://docs.vllm.com.cn/en/latest/cli/serve/#arguments).
+- 8000 is the default port for vLLM inference serving startup. This document uses port 8000 as an example. To change the serving startup port, you can use the `--port` command line parameter to specify a port when starting the vLLM service. For details, see [vllm serve Command Parameter Description](https://docs.vllm.com.cn/en/latest/cli/serve/#arguments).
 
 ### Step 2: Enable Collection
 
@@ -278,7 +278,7 @@ The following are default metric symbols built into the tool. All metric names a
 
 | Metric Name | Type | Label | Description |
 |-------------|------|--------|-------------|
-| `executor:execute_model:duration` | Histogram | `phase` | Time taken by MultiprocExecutor to execute the model |
+| `executor:execute_model:duration` | Histogram | `phase` | Time taken by `MultiprocExecutor` to execute the model |
 | `executor:model_runner_execute_model:duration` | Histogram | `phase` | Time taken by `NPUModelRunner.execute_model` |
 | `executor:prepare_inputs:duration` | Histogram | `phase` | Time taken by NPUModelRunner to prepare inputs |
 | `executor:sample_tokens:duration` | Histogram | `phase` | Time taken by `MultiprocExecutor.sample_tokens` |

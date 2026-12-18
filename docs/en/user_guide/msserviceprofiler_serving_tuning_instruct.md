@@ -5,7 +5,7 @@
 This document describes the profiling tool (msServiceProfiler) for inference serving. The msServiceProfiler APIs collect start and end times for key processes, identify main functions or iterations, and record important events during the MindIE Motor inference serving. msServiceProfiler profiles various data and helps pinpoint performance issues quickly.
 
 - msServiceProfiler includes [C++ APIs](../cpp_api/serving_tuning/README.md) and [Python APIs](../python_api/README.md) .
-- For details about MindIE Motor, see [MindIE Motor Developer Guide](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/README.md).
+- For details about MindIE Motor, see [MindIE Motor Developer Guide](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/README.md).
 
 The tool usage process is as follows:
 
@@ -46,12 +46,12 @@ The tool usage process is as follows:
 
 ## Preparations
 
-The hardware environment supported by the tool is the same as that supported by MindIE. For details, see [Environment Preparation](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/environment_preparation.md).
+The hardware environment supported by the tool is the same as that supported by MindIE. For details, see [Environment Preparation](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/environment_preparation.md).
 
 1. Install the matching CANN Toolkit and ops operator packages, and configure CANN environment variables. For details, see [CANN Installation Guide](https://www.hiascend.com/en/cann/download).
 2. Install [msServiceProfiler](../install_guide/msserviceprofiler_install_guide.md).
-3. Install and configure MindIE and ensure that MindIE Motor can run properly. For details, see [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md).
-4. After the preceding environment is prepared, you can use [msprechecker](https://gitcode.com/Ascend/msit/tree/master/msprechecker) to check environment variables and serving configurations.
+3. Install and configure MindIE and ensure that MindIE Motor can run properly. For details, see [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md).
+4. After the preceding environment is prepared, you can use [msprechecker](https://gitcode.com/Ascend/msit/tree/26.3.0/msprechecker) to check environment variables and serving configurations.
 
 ## Data Collection
 
@@ -61,7 +61,7 @@ Collects serving profile data.
 
 **Notes<a name="section1725701319"></a>**
 
-- The acl\_task\_time switch of msServiceProfiler conflicts with the dynamic collection function of the msprof tool, so it is recommended not to use them at the same time. For details about the dynamic collection function of the msprof tool, see [Dynamically Collecting Performance Data](https://gitcode.com/cann/oam-tools/blob/master/docs/en/user_guide/profiling/msprof_cmd/dynamically.md).
+- The acl\_task\_time switch of msServiceProfiler conflicts with the dynamic collection function of the msprof tool, so it is recommended not to use them at the same time. For details about the dynamic collection function of the msprof tool, see [Dynamically Collecting Performance Data](https://gitcode.com/cann/oam-tools/blob/9.3.0/docs/en/user_guide/profiling/msprof_cmd/dynamically.md).
 
 **Examples<a name="section1541662513115"></a>**
 
@@ -93,7 +93,7 @@ Collects serving profile data.
      | aclDataTypeConfig        | The following macros can be combined using logical OR operations. Each macro corresponds to a specific type of profile data:<br>For details about the data collected by the following items, see [Data Collection Description](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0046.html). Actual results may vary depending on your environment. The `aclDataTypeConfig` parameter accepts one or more of the following macros. For example: `"aclDataTypeConfig": "ACL_PROF_ACL_API"`, or `"aclDataTypeConfig": "ACL_PROF_ACL_API, ACL_PROF_TASK_TIME"`.<br>`ACL_PROF_ACL_API`: collects API profile data, including synchronous/asynchronous memory copy latency (host-device and device-device).<br>`ACL_PROF_TASK_TIME`: collects operator dispatch and execution time, and basic operator information. This level provides comprehensive profile data for in-depth analysis.<br>`ACL_PROF_TASK_TIME_L0`: collects operator dispatch and execution time. Compared with `ACL_PROF_TASK_TIME`, `ACL_PROF_TASK_TIME_L0` omits basic operator information collection, reducing performance overhead and enabling more accurate timing statistics.<br>`ACL_PROF_OP_ATTR`: specifies whether to collect operator attribute information. Currently, only the aclnn operator is supported. `ACL_PROF_AICORE_METRICS`: collects AI Core metrics. This macro must be included in the logical OR combination; otherwise, metrics specified in `aicoreMetrics` will not take effect.<br>`ACL_PROF_TASK_MEMORY`: specifies whether to collect CANN operator memory usage for optimization purposes. Single-operator scenario: Operator memory size and lifecycle information are collected at both the Graph Engine (GE) level and the operator level (in single-operator API execution mode, GE memory is not collected). Static graph and static subgraph scenarios: Operator memory size and lifecycle information are collected at the operator level during the operator compilation phase.<br>`ACL_PROF_AICPU`: collects the start and end data of AICPU tasks.<br>`ACL_PROF_L2CACHE`: collects L2 Cache data.<br>`ACL_PROF_HCCL_TRACE`: specifies whether to collect communication data.<br>`ACL_PROF_TRAINING_TRACE`: specifies whether to collect iteration traces.<br>`ACL_PROF_RUNTIME_API`: specifies whether to collect runtime API profile data.<br>`ACL_PROF_MSPROFTX`: obtains profile data output by the user and upper-layer framework program. Within a profiling session (between `aclprofStart` and `aclprofStop` calls), use MindStudio Tools Extension API (mstx API) or msproftx extension APIs to mark events. These APIs record the duration of specific events during application execution and write the data to a performance file. The `msprof` tool can then parse this file and export the profiling data for analysis.<br>For details about the MindStudio Tools Extension (mstx) API, see [mstx API Reference](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0142.html). For details about the msproftx extension APIs, see "More Features > Profile Data Collection."<br>By default, this parameter is not set. The `acl_prof_task_time_level` is set to `L0`.| No      |
      | aclprofAicoreMetrics     | AI Core performance metrics. For details about the data collected by the following items, see [op_summary (Operator Details)](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/devaids/Profiling/atlasprofiling_16_0067.html). Actual results may vary depending on your environment. The `aclprofAicoreMetrics` parameter can accept only one of the following macros. For example: `"aclprofAicoreMetrics": "ACL_AICORE_PIPE_UTILIZATION"`.<br>`ACL_AICORE_PIPE_UTILIZATION`: percentages of time taken by compute units and MTEs.<br>`ACL_AICORE_MEMORY_BANDWIDTH`: percentage of global memory read/write instructions.<br>`ACL_AICORE_L0B_AND_WIDTH`: percentage of local memory read/write instructions. `ACL_AICORE_RESOURCE_CONFLICT_RATIO`: percentage of pipeline queue instructions.<br>`ACL_AICORE_MEMORY_UB`: percentage of local memory read/write instructions. `ACL_AICORE_L2_CACHE`: read/write cache hit counts and miss reallocation counts.<br>ACL_AICORE_NONE = 0xFF<br>The default value is `ACL_AICORE_PIPE_UTILIZATION`.<br>This parameter only takes effect when `ACL_PROF_AICORE_METRICS` is included in the `aclDataTypeConfig` configuration.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | No      |
      | api_filter               | Filters profile data. If this parameter is set, it specifies which API's profile data is to be collected. For example, `matmul` records all API data with names containing `matmul`. The value is a case-sensitive string. Multiple filter targets are separated by semicolons (;). The default value is empty (records all data).<br>This parameter is valid only when `acl_task_time` is set to `2`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | No      |
-     | kernel_filter            | Filters profile data. If this parameter is set, it specifies which Kernel's profile data is to be collected. For example, `matmul` records all Kernel data with names containing `matmul`. The value is a case-sensitive string. Multiple filter targets are separated by semicolons (;). The default value is empty (records all data).<br>This parameter is valid only when `acl_task_time` is set to `2`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | No      |
+     | `kernel_filter`            | Filters profile data. If this parameter is set, it specifies which Kernel's profile data is to be collected. For example, `matmul` records all Kernel data with names containing `matmul`. The value is a case-sensitive string. Multiple filter targets are separated by semicolons (;). The default value is empty (records all data).<br>This parameter is valid only when `acl_task_time` is set to `2`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | No      |
      | timelimit                | Duration (seconds) for serving profile collection. If this parameter is set, the process stops automatically after the specified time. The value is an integer ranging from 0 to 7200. It defaults to `0` (unlimited collection time).<br>Recommended minimum: 120s. If the collection time is too short, data may be insufficient for parsing and an alarm is triggered.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | No      |
      | domain                   | Collects profile data from specified domains to reduce data volume. The input parameter is a case-sensitive string. Multiple domains are separated by semicolons (;), for example, `"Request;KVCache"`. The default value is empty, indicating that the profile data of all domains is collected. The existing domains are `Request`, `KVCache`, `ModelExecute`, `BatchSchedule`, `Communication` and `eplb_observe`. When `eplb_observe` is specified and APIs `MINDIE_ENABLE_EXPERT_HOTPOT_GATHER` and `MINDIE_EXPERT_HOTPOT_DUMP_PATH` for MindIE expert hotspot information collection are enabled, the collected data includes expert hotspot information that can be visualized as a heatmap. Enable the `eplb_observe` domain only when you need to collect expert hotspot information.<br>If the specified domain is incomplete and the collected data cannot be parsed, the tool prints an alarm message. View the [Mapping Between Domains and Parsed Results](#section269581401015).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | No      |
      | torch_prof_stack         | Collects operator call stack information, including the call information of the framework layer and CPU operator layer. The value can be:<br>`false`: disabled (default).<br>`true`: enabled.<br>Before enabling this function, set `acl_task_time` to `3`. Enabling this configuration will cause extra performance overhead.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | No      |
@@ -216,7 +216,7 @@ For details about the options parameter, see [Parameter description](#section379
 | --input-path  | Specifies the path for storing profile data. All databases named `msproftx.db`, `ascend_service_profiler_*.db`, and `ms_service_*.db` in the path will be traversed and read.                                                                                                                                                                                                                                                                                                                                                                         |Yes|
 | --output-path | Specifies the output path for parsed files. It defaults to the `output` directory in the current path.                                                                                                                                                                                                                                                                                                                                                                                                                                |No|
 | --log-level   | Sets the log level. The options are as follows:<br>`debug`: debug level. Logs at this level record the debugging information for R&D or maintenance personnel to locate faults.<br>`info`: normal level (default). Logs at this level record normal tool operation information.  <br>`warning`: warning level. Logs at this level record unexpected states that do not affect process execution.<br>`error`: general error level. `critical`: critical error level. `fatal`: fatal error level.                                                                                                                                                                                                                                                                         |No|
-| --format      | Sets the export format for the profile data output files. The options are as follows:<br>`csv`: Only result files in .csv format are exported. Generally, this format is used for large raw data (>10 GB). Exporting result files in this format reduces parsing time. The .csv file contains request scheduling time, model execution time, KVCache memory usage, and more.<br>`json`: Only result files in .json format are exported. Generally, this format is used when only trace data is used for analysis. Exporting result files in this format reduces parsing time. The .json file contains the timeline diagram of the full serving inference process.<br>`db`: Only result files in .db format are exported. Generally, this format is used only when result data is analyzed exclusively with MindStudio Insight. The .db file contains the complete parsed results, which can be fully visualized directly in MindStudio Insight.<br>If `format` is not specified, all formats are exported by default. You can specify one or more formats, for example, `--format db` and `--format db csv`.<br>If `acl_task_time` is set to `2` during data collection, the file containing parsed results can be exported only in .json or .db format.|No|
+| --format      | Sets the export format for the profile data output files. The options are as follows:<br>`csv`: Only result files in .csv format are exported. Generally, this format is used for large raw data (>10 GB). Exporting result files in this format reduces parsing time. The .csv file contains request scheduling time, model execution time, KVCache memory usage, and more.<br>`json`: Only result files in .json format are exported. Generally, this format is used when only trace data is used for analysis. Exporting result files in this format reduces parsing time. The .json file contains the timeline diagram of the full inference serving process.<br>`db`: Only result files in .db format are exported. Generally, this format is used only when result data is analyzed exclusively with MindStudio Insight. The .db file contains the complete parsed results, which can be fully visualized directly in MindStudio Insight.<br>If `format` is not specified, all formats are exported by default. You can specify one or more formats, for example, `--format db` and `--format db csv`.<br>If `acl_task_time` is set to `2` during data collection, the file containing parsed results can be exported only in .json or .db format.|No|
 | --span        | Exports specified span data to the `output/span_info` directory.<br>1. If `span` is not specified, span data is not exported by default.<br>2. Using `--span` exports the `forward.csv` and `BatchSchedule.csv` files by default.<br>3.`--span` accepts one or more parameters. For example, if `--span sample Execute` is used, the `sample.csv` and `Execute.csv` files are exported in addition to the `forward.csv` and `BatchSchedule.csv` files. For available values, open the profile data output file with MindStudio Insight and check the span information in the Timeline chart.<br>For details, see [span_info Directory Description](#span_info-directory).                                                                                                                                                  |No|
 
 **Examples<a name="section246434914919"></a>**
@@ -250,10 +250,10 @@ The results of `ms\_service\_profiler.parse` are as follows.
 |pd_split_communication.csv|"Communication"|
 |pd_split_kvcache.csv|"KVCache"|
 |coordinator.csv|"Coordinator"|
-|{host_name}_eplb_{i}_summed_hot_map_by_expert.png|"eplb_observe"|
-|{host_name}_eplb_{i}_summed_hot_map_by_rank.png|"eplb_observe"|
-|{host_name}_eplb_{i}_summed_hot_map_by_model_expert.png|"eplb_observe"|
-|{host_name}_balance_ratio.png|"eplb_observe"|
+|{host_name}_eplb_{i}_summed_hot_map_by_expert.png|`eplb_observe`|
+|{host_name}_eplb_{i}_summed_hot_map_by_rank.png|`eplb_observe`|
+|{host_name}_eplb_{i}_summed_hot_map_by_model_expert.png|`eplb_observe`|
+|{host_name}_balance_ratio.png|`eplb_observe`|
 
 >[!NOTE]
 >
@@ -289,11 +289,11 @@ It contains the following database tables, with their specific purposes describe
 |slice|Displays slice data in trace views.|
 |pd_split_kvcache|Provides KV cache data for the D-node in Prefill-Decode (PD) disaggregation scenarios for display in MindStudio Insight (applicable only to PD disaggregation).|
 |pd_split_communication|Provides communication data for prefill (P) and decode (D) nodes in PD disaggregation scenarios for display in MindStudio Insight (applicable only to PD disaggregation).|
-|ep_balance|Records load imbalance analysis results for the GroupedMatmul operator, collected via MSPTI during DeepSeek expert model serving inference.|
-|moe_analysis|Records fast/slow rank analysis results for the MoeDistributeCombine and MoeDistributeDispatch operators, collected via MSPTI during DeepSeek expert model serving inference.|
+|`ep_balance`|Records load imbalance analysis results for the GroupedMatmul operator, collected via MSPTI during inference serving for the DeepSeek expert model.|
+|`moe_analysis`|Records fast/slow rank analysis results for the MoeDistributeCombine and MoeDistributeDispatch operators, collected via MSPTI during inference serving for the DeepSeek expert model.|
 |data_link|When viewing forward traces, supports clicking `rid` to display request input length information.|
 
-For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md). The file connects to Grafana for image display during visualization. It does not include detailed descriptions of its entries. Grafana is a third-party open-source tool and is not included in the MindStudio release package. Users may opt for other compatible visualization systems based on their specific environment.
+For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md). The file connects to Grafana for image display during visualization. It does not include detailed descriptions of its entries. Grafana is a third-party open-source tool and is not included in the MindStudio release package. Users may opt for other compatible visualization systems based on their specific environment.
 
 ### **chrome\_tracing.json**
 
@@ -398,7 +398,7 @@ Records detailed request-level data for inference serving.
 
 ### **forward.csv**
 
-Records detailed data during the model forward execution in serving inference.
+Records detailed data during model forward execution in inference serving.
 
 **Table 6** forward.csv
 
@@ -423,7 +423,7 @@ Records detailed data during the model forward execution in serving inference.
 
 Contains communication data for PD disaggregation scenarios. PD disaggregation is a multi-node, multi-rank (cluster) deployment that requires a shared configuration file during [data collection](#li177905365245).
 
-For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
+For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
 
 **Table 7** pd\_split\_communication.csv
 
@@ -440,7 +440,7 @@ For details about PD disaggregation deployment and related concepts, see [PD Dis
 
 Records KV cache transfer between P-nodes and D-nodes during PD disaggregation inference. PD disaggregation is a multi-node, multi-rank (cluster) deployment that requires a shared configuration file during [data collection](#li177905365245).
 
-For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
+For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
 
 **Table 8** pd\_split\_kvcache.csv
 
@@ -461,7 +461,7 @@ For details about PD disaggregation deployment and related concepts, see [PD Dis
 
 Records changes in the number of requests distributed to each node during PD disaggregation inference. PD disaggregation is a multi-node, multi-rank (cluster) deployment that requires a shared configuration file during [data collection](#li177905365245).
 
-For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
+For details about PD disaggregation deployment and related concepts, see [PD Disaggregation Service Deployment (Based on the vLLM Inference Engine)](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/deployment/k8s/pd_disaggregation_deployment.md).
 
 **Table 9** coordinator.csv
 
@@ -470,13 +470,13 @@ For details about PD disaggregation deployment and related concepts, see [PD Dis
 |time|Time when the number of requests changes.|
 |address|Address distributed to a node. Format: *`IP address`*:*`port number`*.|
 |node_type|Node type (prefill or decode).|
-|add_count|Number of requests added to the current node.|
+|`add_count`|Number of requests added to the current node.|
 |end_count|Number of ended requests on the current node.|
-|running_count|Number of requests running on the current node.|
+|`running_count`|Number of requests running on the current node.|
 
 ### **request\_status.csv**
 
-Records the request status at each moment during serving inference (the number of `waiting`, `running`, or `swapped` requests). This data can be used to generate line charts that visualize request status trends over time.
+Records the request status at each moment during inference serving (the number of `waiting`, `running`, or `swapped` requests). This data can be used to generate line charts that visualize request status trends over time.
 
 **Table 12** request\_status.csv
 
@@ -508,7 +508,7 @@ A `span` is the minimum performance monitoring unit in distributed tracing, corr
 
 ### **ep\_balance.csv**
 
-Records load imbalance analysis results for the GroupedMatmul operator, collected via MSPTI during DeepSeek expert model serving inference.
+Records load imbalance analysis results for the GroupedMatmul operator, collected via MSPTI during inference serving for the DeepSeek expert model.
 
 If data for `ep\_balance` analysis exists, running the parsing command will generate a heatmap [Figure 1](#fig86411261854) in the output directory by default. In the heatmap, the x-axis represents the process ID of each device, and the y-axis represents the decoder layer of the model. Brighter pixels indicate longer duration. Greater color variation across rows indicates more significant load imbalance.
 
@@ -524,7 +524,7 @@ If data for `ep\_balance` analysis exists, running the parsing command will gene
 
 ### **moe\_analysis.csv**
 
-Records fast/slow rank analysis results for the MoeDistributeCombine and MoeDistributeDispatch operators, collected via MSPTI during DeepSeek expert model serving inference.
+Records fast/slow rank analysis results for the MoeDistributeCombine and MoeDistributeDispatch operators, collected via MSPTI during inference serving for the DeepSeek expert model.
 
 If data for `moe_analysis` exists, running the parsing command will generate a box plot [Figure 2](#fig106051734569) in the output directory by default. In the box plot, the x-axis represents the process ID of each device, and the y-axis represents the total duration. The plot displays the mean and the 2.5th/97.5th percentiles of the total duration. The greater the disparity between ranks, the wider the interval between the upper and lower percentiles, indicating more significant fast/slow rank issues.
 
@@ -542,7 +542,7 @@ If data for `moe_analysis` exists, running the parsing command will generate a b
 
 ### **\{host\_name\}\_eplb\_\{i\}\_summed\_hot\_map\_by\_expert.png**
 
-This is an expert hotspot heatmap. In [Figure 3](#fig732654205612), pixel brightness indicates hotspot intensity (see the colorbar on the right), that is, brighter means higher heat.
+This is an expert hotspot heatmap. In [Figure 3](#fig732654205612), pixel brightness indicates hotspot intensity (see the color bar on the right), that is, brighter means higher heat.
 
 - `host\_name` indicates the device name.
 - `i` indicates the number of load balancing table updates during the serving profiling period when dynamic load balancing is enabled on MindIE. If disabled, `i = 0`.
@@ -556,7 +556,7 @@ In the model instance, expert IDs are sorted by `Rank\_id` in ascending order, t
 
 ### **\{host\_name\}\_eplb\_\{i\}\_summed\_hot\_map\_by\_rank.png**
 
-This is an expert hotspot heatmap. In [Figure 4](#fig455912215212), pixel brightness indicates hotspot intensity (see the colorbar on the right), that is, brighter means higher heat.
+This is an expert hotspot heatmap. In [Figure 4](#fig455912215212), pixel brightness indicates hotspot intensity (see the color bar on the right), that is, brighter means higher heat.
 
 - `host\_name` indicates the device name.
 - `i` indicates the number of load balancing table updates during the serving profiling period when dynamic load balancing is enabled on MindIE. If disabled, `i = 0`.
@@ -568,7 +568,7 @@ The x-axis represents `Rank\_ID`, and the y-axis represents the model's MoE laye
 
 ### **\{host\_name\}\_eplb\_\{i\}\_summed\_hot\_map\_by\_model\_expert.png**
 
-This is an expert hotspot heatmap. In [Figure 5](#fig1161912109318), pixel brightness indicates hotspot intensity (see the colorbar on the right), that is, brighter means higher heat.
+This is an expert hotspot heatmap. In [Figure 5](#fig1161912109318), pixel brightness indicates hotspot intensity (see the color bar on the right), that is, brighter means higher heat.
 
 - `host\_name` indicates the device name.
 - `i` indicates the number of load balancing table updates during the serving profiling period when dynamic load balancing is enabled on MindIE. If disabled, `i = 0`.
@@ -594,7 +594,7 @@ The red dotted line indicates a change in the expert load balancing table. The c
 
 ### MindStudio Insight for Visualization
 
-MindStudio Insight can visualize the profile data ([Parsed Results](#parsed-results)) collected and analyzed by msServiceProfiler. Currently, it supports visualizing `chrome\_tracing.json` and `profiler.db` files. For detailed operations and visualization results, see the section "[Serving Tuning](https://gitcode.com/Ascend/msinsight/blob/master/docs/en/user_guide/service_optimization.md)" in [MindStudio Insight User Guide](https://gitcode.com/Ascend/msinsight/blob/master/docs/en/user_guide/overview.md).
+MindStudio Insight can visualize the profile data ([Parsed Results](#parsed-results)) collected and analyzed by msServiceProfiler. Currently, it supports visualizing `chrome\_tracing.json` and `profiler.db` files. For detailed operations and visualization results, see the section "[Serving Tuning](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/user_guide/service_optimization.md)" in [MindStudio Insight User Guide](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/user_guide/overview.md).
 
 ### Chrome Tracing Visualization
 
@@ -697,7 +697,7 @@ The generated Grafana dashboard contains the following visualized charts.
 |--|--|
 |Batch_Size_curve|Line chart showing the request count per batch during batch scheduling, sorted by time and distinguishing prefill and decode batches.|
 |Batch_Token_curve|Line chart of total tokens during batch scheduling. It distinguishes between prefill and decode.|
-|Request_Status_curve|Line chart showing queue sizes in different service states over time.|
+|`Request_Status_curve`|Line chart showing queue sizes in different service states over time.|
 |Kvcache_usage_percent_curve|Line chart showing the KV cache usage of all requests over time.|
 |First_Token_Latency_curve|Line chart showing TTFT across all requests over time. It includes average TTFT across all requests, along with its 99th, 90th, and 50th percentiles.|
 |Prefill_Generate_Speed_Latency_curve|Line chart showing the average per-token latency of tokens being processed during the prefill phase across all requests over time. It includes the average value, along with its 99th, 90th, and 50th percentiles.|
@@ -715,16 +715,16 @@ The generated Grafana dashboard contains the following visualized charts.
     **Figure 10** Batch_Size_curve<a name="fig11458160171513"></a>
     ![](../figures/Batch-Size-by-Batch-ID.png "Batch_Size_by_Batch_ID")
 
-- Request_Status_curve
+- `Request_Status_curve`
 
-    Line chart showing queue sizes in different states over time during serving inference.
+    Line chart showing queue sizes in different states over time during inference serving.
 
     x-axis: timeline of inference serving.
 
     Vertical axis: size of the queue in the current state.
 
-    **Figure 11** Request_Status_curve<a name="fig332101019263"></a>
-    ![](../figures/Request-Status.png "Request_Status")
+    **Figure 11** Request status curve<a name="fig332101019263"></a>
+    ![Request status curve line chart showing the queue sizes for waiting, running, and swapped requests over time](../figures/Request-Status.png "Request status curve")
 
 - Kvcache_usage_percent_curve
 
@@ -849,7 +849,7 @@ Different versions and frameworks of the foundation model inference service may 
 
 ### vLLM Service Profiler<a name="EN-US_TOPIC_0000002205822501"></a>
 
-The tool is built on Ascend-vLLM and provides performance data collection capabilities. Together with msServiceProfiler's data parsing and visualization capabilities, it supports debugging and tuning vLLM serving inference. For details, see [vLLM Service Profiler](./vLLM_service_oriented_performance_collection_tool.md).
+The tool is built on Ascend-vLLM and provides performance data collection capabilities. Together with msServiceProfiler's data parsing and visualization capabilities, it supports debugging and tuning vLLM inference serving. For details, see [vLLM Service Profiler](./vLLM_service_oriented_performance_collection_tool.md).
 
 ### Serviceparam Optimizer<a name="EN-US_TOPIC_0000002387389717"></a>
 

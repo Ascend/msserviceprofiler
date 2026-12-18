@@ -4,7 +4,7 @@
 
 In foundation-model inference optimization, pure-model execution is typically used first to establish a performance baseline for a model with fixed input and output lengths and a fixed batch size. The model is then deployed in a serving framework to handle real-world requests. If throughput, time to first token, or decode latency in the serving scenario differs significantly from the pure-model baseline, common causes include misaligned service parameters, insufficient resource allocation, abnormal communication configuration, load imbalance, or an excessively large sequence length configuration.
 
-Using a serving inference scenario with lower performance than the pure-model baseline as an example, this document describes how to use msServiceProfiler to collect serving inference pipeline data, identify the source of the performance gap, and provide optimization solutions for parameters, resources, communication, and load balancing.
+Using an inference serving scenario with lower performance than the pure-model baseline as an example, this document describes how to use msServiceProfiler to collect inference serving pipeline data, identify the source of the performance gap, and provide optimization solutions for parameters, resources, communication, and load balancing.
 
 ## Symptoms
 
@@ -21,7 +21,7 @@ Using a serving inference scenario with lower performance than the pure-model ba
 
 | Item | Symptom |
 | --- | --- |
-| Throughput | Serving inference throughput is significantly lower than the pure-model baseline. |
+| Throughput | Inference serving throughput is significantly lower than the pure-model baseline. |
 | Time to first token | Queueing, batch formation, or execution time increases during the prefill stage. |
 | Decode latency | Per-step latency increases due to communication waits, lack of compute-communication fusion, or load imbalance. |
 | Stability | Insufficient memory, insufficient permissions, or communication timeouts cause service startup failures. |
@@ -31,7 +31,7 @@ Using a serving inference scenario with lower performance than the pure-model ba
 
 ### Function Description
 
-Use msServiceProfiler to collect data related to `Request`, `BatchSchedule`, `ModelExecute`, `Communication`, `KVCache`, and expert load during serving inference. Compare the differences between the pure-model baseline and the serving inference pipeline using `batch.csv`, `request.csv`, `forward.csv`, `BatchSchedule.csv`, and visualization curves.
+Use msServiceProfiler to collect data related to `Request`, `BatchSchedule`, `ModelExecute`, `Communication`, `KVCache`, and expert load during inference serving. Compare the differences between the pure-model baseline and the inference serving pipeline using `batch.csv`, `request.csv`, `forward.csv`, `BatchSchedule.csv`, and visualization curves.
 
 ### Notes
 
@@ -82,7 +82,7 @@ When serving performance is lower than the pure-model baseline, first verify tha
 | Input/output lengths | The input and output lengths used for pure-model testing and serving stress testing should be the same, such as 256/256. |
 | Batch size and concurrency | The pure-model `bs` should correspond to serving `maxBatchSize`, `maxPrefillBatchSize`, and `concurrency`. |
 | Model weights | The model version, quantization method, parallelization strategy, and rank configuration should be the same. |
-| Precision and operators | The precision, operator libraries, and graph optimization settings used for pure-model testing and serving inference should be the same. |
+| Precision and operators | The precision, operator libraries, and graph optimization settings used for pure-model testing and inference serving should be the same. |
 | Hardware resources | The number of NPUs, number of machines, CPU resources, and memory resources should be the same or otherwise comparable. |
 
 If the baselines are not aligned, do not directly conclude that the serving framework is the bottleneck. Record the maximum pure-model performance first, and then enable optimization settings one by one on the serving side to verify the performance improvement from each change.
@@ -107,7 +107,7 @@ If the baselines are not aligned, do not directly conclude that the serving fram
 
 ## Cause Analysis and Solutions
 
-### Inconsistent Parameter Configuration Between Serving Inference and the Pure-Model Baseline
+### Inconsistent Parameter Configuration Between Inference Serving and the Pure-Model Baseline
 
 **Cause**
 
@@ -238,4 +238,4 @@ When the optimization is effective, the following results are typically observed
 
 ## Summary
 
-The key to addressing large performance gaps between serving and pure-model inference lies in baseline alignment, parameter configuration, resource allocation, and communication optimization. During optimization, first use pure-model testing to establish the maximum performance baseline, and then use msServiceProfiler to break down the serving inference pipeline, focusing on `BatchSchedule`, `Request`, `KVCache`, `Communication`, and MoE load-balancing data. For throughput-oriented workloads, prioritize fully utilizing batches and enabling throughput-oriented scheduling policies. If decode tail latency is high, prioritize checking the communication library, compute-communication fusion, and expert load balancing. If resources are insufficient, resolve memory, container permission, and sequence length configuration issues before continuing with serving parameter optimization.
+The key to addressing large performance gaps between serving and pure-model inference lies in baseline alignment, parameter configuration, resource allocation, and communication optimization. During optimization, first use pure-model testing to establish the maximum performance baseline, and then use msServiceProfiler to break down the inference serving pipeline, focusing on `BatchSchedule`, `Request`, `KVCache`, `Communication`, and MoE load-balancing data. For throughput-oriented workloads, prioritize fully utilizing batches and enabling throughput-oriented scheduling policies. If decode tail latency is high, prioritize checking the communication library, compute-communication fusion, and expert load balancing. If resources are insufficient, resolve memory, container permission, and sequence length configuration issues before continuing with serving parameter optimization.

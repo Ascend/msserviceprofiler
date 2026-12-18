@@ -61,7 +61,7 @@ The tool has been validated on LLaMA3-8B and Qwen3-8B. In principle, it does not
 ## Preparations
 
 **Environment Setup**
-Set up an environment where serving tools (such as [Deployment Methods](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/deployment/README.md)/[vLLM Server](https://docs.vllm.ai/projects/ascend/en/latest/quick_start.html)) and benchmark tools (such as `vllm_benchmark`/`AISBench`, see [Benchmark Tool Deployment](https://github.com/AISBench/benchmark/blob/master/docs/source_en/get_started/install.md)) can run properly.
+Set up an environment where serving tools (such as [Deployment Methods](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/deployment/README.md)/[vLLM Server](https://docs.vllm.ai/projects/ascend/en/latest/quick_start.html)) and benchmark tools (such as `vllm_benchmark`/`AISBench`, see [Benchmark Tool Deployment](https://github.com/AISBench/benchmark/blob/master/docs/source_en/get_started/install.md)) can run properly.
 
 ## Tool Installation
 
@@ -107,7 +107,7 @@ The tool uses MindIE images and must follow their startup instructions. In Prefi
 
 1. Complete the operations described in [Preparations](#preparations).
 
-2. Modify the configuration file. Before starting optimization, configure [`config.toml`](https://gitcode.com/Ascend/msserviceprofiler/blob/master/ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details. You can also specify a custom path for the configuration file using `-c`. For more details, see [Command-line Arguments](#lightweight-mode).
+2. Modify the configuration file. Before starting optimization, configure [`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details. You can also specify a custom path for the configuration file using `-c`. For more details, see [Command-line Arguments](#lightweight-mode).
 
 3. Start optimization. After the preceding steps are complete, start lightweight automatic optimization with a single command:
 
@@ -140,7 +140,7 @@ msserviceprofiler optimizer [options]
 |Parameter|Mandatory (Yes/No)|Description|
 |---|---|---|
 |-lb or --load_breakpoint|No|Specifies whether to resume optimization from a breakpoint. Including this parameter enables breakpoint resumption; omitting it disables this feature.|
-|-d or --deploy_policy|No|Specifies a deployment policy. The options are as follows:<br>&#8226;`single`: single-node deployment<br>&#8226;`multiple`: multi-node deployment<br>The default value is `single`.|
+|`-d` or `--deploy_policy`|No|Specifies a deployment policy. The options are as follows:<br>&#8226;`single`: single-node deployment<br>&#8226;`multiple`: multi-node deployment<br>The default value is `single`.|
 |--backup|No|Specifies whether to back up data during optimization. The options are as follows:<br>&#8226; `True`: enables backup.<br>&#8226; `False`: disables backup.<br>The default value is `False`.|
 |-b or --benchmark_policy|No|Specifies a benchmark tool. The options are as follows:<br>&#8226;`vllm_benchmark`: vllm_benchmark is used as the benchmark tool.<br>&#8226;`ais_bench`: AISBench is used as the benchmark tool.<br>The default value is `ais_bench`.<br>You need to select an inference framework and a benchmark tool that are compatible with each other.|
 |-e or --engine|No|Specifies an inference framework. The options are as follows:<br>&#8226;`mindie`: MindIE is used as the inference framework.<br>&#8226;`vllm`: vLLM is used as the inference framework.<br>The default value is `mindie`.|
@@ -149,7 +149,7 @@ msserviceprofiler optimizer [options]
 
 **Example (MindIE Serving Parameter Optimization)**
 
-1. Modify the configuration file. Before starting optimization, configure [`config.toml`](https://gitcode.com/Ascend/msserviceprofiler/blob/master/ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
+1. Modify the configuration file. Before starting optimization, configure [`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
 
 2. To set environment variables for the MindIE/vLLM services, configure them before running the tool. For example:
 
@@ -167,7 +167,7 @@ msserviceprofiler optimizer [options]
 
 **Example (vLLM Service Parameter Optimization)**
 
-1. Modify the configuration file. Before starting optimization, configure [`config.toml`](https://gitcode.com/Ascend/msserviceprofiler/blob/master/ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
+1. Modify the configuration file. Before starting optimization, configure [`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
 2. To set environment variables for the MindIE/vLLM services, configure them before running the tool. For example:
 
     ```bash
@@ -246,7 +246,7 @@ The simulation mode requires training on the collected serving data first. See [
 |Parameter|Mandatory (Yes/No)|Description|
 |---|---|---|
 |-lb or --load_breakpoint|No|Specifies whether to resume optimization from a breakpoint. Including this parameter enables breakpoint resumption; omitting it disables this feature.|
-|-d or --deploy_policy|No|Specifies a deployment policy. The options are as follows:<br>&#8226;`single`: single-node deployment<br>&#8226;`multiple`: multi-node deployment<br>The default value is `single`.|
+|`-d` or `--deploy_policy`|No|Specifies a deployment policy. The options are as follows:<br>&#8226;`single`: single-node deployment<br>&#8226;`multiple`: multi-node deployment<br>The default value is `single`.|
 |--backup|No|Specifies whether to back up data during optimization. The options are as follows:<br>&#8226; `True`: enables backup.<br>&#8226; `False`: disables backup.<br>The default value is `False`.|
 |-b or --benchmark_policy|No|Specifies a benchmark tool. The options are as follows:<br>&#8226;`vllm_benchmark`: vllm_benchmark is used as the benchmark tool.<br>&#8226;`ais_bench`: AISBench is used as the benchmark tool.<br>The default value is `ais_bench`.<br>You need to select an inference framework and a benchmark tool that are compatible with each other.|
 |-e or --engine|No|Specifies an inference framework. The options are as follows:<br>&#8226;`mindie`: MindIE is used as the inference framework.<br>&#8226;`vllm`: vLLM is used as the inference framework.<br>The default value is `mindie`.|
@@ -254,7 +254,7 @@ The simulation mode requires training on the collected serving data first. See [
 
 **Example**
 
-1. Modify the configuration file. Before starting optimization, configure [`config.toml`](https://gitcode.com/Ascend/msserviceprofiler/blob/master/ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
+1. Modify the configuration file. Before starting optimization, configure [`config.toml`](../../../ms_serviceparam_optimizer/ms_serviceparam_optimizer/config.toml) according to your environment, including optimization parameters, benchmark tool parameters, and serving parameters. See [Configuration File Description](#configuration-file-description) for details.
 
 2. Train a model:
 
@@ -289,7 +289,7 @@ Each row in the output CSV corresponds to a parameter set, with the first four c
 | generate_speed | Throughput|
 | time_to_first_token | Time to first token (TTFT), in seconds.|
 | time_per_output_token | Time per output token (TPOT), in seconds.|
-| success_rate | Request success rate|
+| `success_rate` | Request success rate|
 | throughput | Test throughput, in requests per second.|
 | CONCURRENCY | Concurrency|
 | REQUESTRATE | Send rate|
@@ -312,13 +312,13 @@ You can configure the number of particles and iterations based on the estimated 
 
 |Parameter|Mandatory (Yes/No)|Description|
 |---|---|---|
-|n_particles|Yes|Number of particles (parameter combinations). The value is an integer ranging from 1 to 1000. The recommended value ranges from 15 to 30.|
+|`n_particles`|Yes|Number of particles (parameter combinations). The value is an integer ranging from 1 to 1000. The recommended value ranges from 15 to 30.|
 |iters|Yes|Number of iterations. The value is an integer ranging from 1 to 1000. The recommended value ranges from 5 to 10.|
 |ttft_penalty|Yes|Penalty coefficient for `time_to_first_token` (TTFT) violations. Set it to `0` if there is no TTFT constraint. Value range: [0, 100]. The recommended value is `1`.|
-|tpot_penalty|Yes|Penalty coefficient for `time_per_output_token` (TPOT) violations. Set it to `0` if there is no TPOT constraint. Value range: [0, 100]. The recommended value is `1`.|
+|`tpot_penalty`|Yes|Penalty coefficient for `time_per_output_token` (TPOT) violations. Set it to `0` if there is no TPOT constraint. Value range: [0, 100]. The recommended value is `1`.|
 |success_rate_penalty|Yes|Penalty coefficient for the request success rate. The value is an integer ranging from 1 to 1000. The recommended value is `5`.|
 |ttft_slo|Yes|Latency constraint for `time_to_first_token`, in seconds. For example, if the constraint is 2s, set the value to `2`. Value range: (0, 100].|
-|tpot_slo|Yes|Latency constraint for `time_per_output_token`, in seconds. For example, if the constraint is 50 ms, set the value to `0.05`. Value range: (0, 100].|
+|`tpot_slo`|Yes|Latency constraint for `time_per_output_token`, in seconds. For example, if the constraint is 50 ms, set the value to `0.05`. Value range: (0, 100].|
 |service|Yes|Node role in multi-node deployment. The options are as follows:<br>&#8226;`master`: primary node<br>&#8226;`slave`: secondary node<br>The default value is `master`.|
 |sample_size|No|Dataset sampling size for improved efficiency. The value is an integer ranging from 1000 to 10000. The recommended value is 1/3 of original dataset size.|
 
@@ -345,7 +345,7 @@ If `vllm_benchmark` is used for the test, modify the following parameters.
 |num_prompts|Yes| Specifies the number of prompts to run from the dataset.<br>The value is an integer ranging from 1 to 10000.|
 |others|No| Additional parameters. Use spaces to separate them, and no space is allowed within the parameters, for example, `--ignore-eos --custom-output-len 1500`. This parameter is left empty by default.|
 
-**Serving parameters**: Modify these parameters as described in [Configuration Parameters (Serving)](https://gitcode.com/Ascend/MindIE-LLM/blob/master/docs/en/user_guide/user_manual/service_parameter_configuration.md).
+**Serving parameters**: Modify these parameters as described in [Configuration Parameters (Serving)](https://gitcode.com/Ascend/MindIE-LLM/blob/v3.1.0/docs/en/user_guide/user_manual/service_parameter_configuration.md).
 You can define search ranges directly using these parameters. For example, to set the optimization search space for `max_batch_size` to 10 to 400:
 
 ```toml

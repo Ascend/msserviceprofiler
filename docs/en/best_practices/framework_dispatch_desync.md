@@ -10,7 +10,7 @@ Using prefill/decode (PD) disaggregation and multi-node concurrent inference as 
 
 **Typical Symptoms**
 
-- The model execution start time differs significantly across nodes. Some nodes have already started device execution, while others are still in host-side dispatch or scheduling wait.
+- The time at which model execution starts differs significantly across nodes. Some nodes have already started device execution, while others are still in host-side dispatch or scheduling wait.
 - Within the same iteration, the durations of `BatchSchedule`, `forward`, or custom spans differ significantly across devices, resulting in performance discrepancies among devices.
 - Long gaps exist before and after synchronization points, with more than 90 ms of synchronization wait in the end-to-end latency.
 - Significant P90/P99 fluctuations are observed in `Request_Latency_curve` or `First_Token_Latency_curve`, while average throughput does not meet expectations.

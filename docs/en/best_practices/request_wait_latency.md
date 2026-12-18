@@ -69,7 +69,7 @@ ms_service_profiler_parse --input-path ${PROF_DIR} --output-path ${OUTPUT_DIR} -
 
 If the framework already contains custom scheduling logic, add spans and metrics around request queueing, batch formation, external dependencies, and model execution.
 
-```C++
+```cpp
 auto enqueueSpan = PROF(INFO, SpanStart("RequestEnqueue"));
 
 // Request queueing, authentication, parameter parsing, and other logic
@@ -91,7 +91,7 @@ PROF(modelReadySpan.SpanEnd());
 
 Collect the queue length, batch formation wait time, and external dependency duration.
 
-```C++
+```cpp
 PROF(INFO, Metric("requestQueueSize", requestQueueSize).MetricScope("scheduler", instanceId).Launch());
 PROF(INFO, Metric("batchWaitMs", batchWaitMs).MetricScope("batch", batchId).Launch());
 PROF(INFO, Metric("externalIOMs", externalIOMs).MetricScope("request", reqId).Launch());

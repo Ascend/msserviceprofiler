@@ -9,7 +9,7 @@ It collects data from the MindIE Motor service, including request response time,
 - The current version primarily targets the MindIE inference framework and supports single-node deployment and multi-node PD competition deployment modes.
 - Currently, trace monitoring is supported only for core inference endpoints [/v1/chat](https://www.hiascend.com/document/detail/en/mindie/latest/mindiellm/llmdev/mindie_service0078.html) and [/v1/completions](https://www.hiascend.com/document/detail/en/mindie/latest/mindiellm/llmdev/mindie_service0323.html) of MindIE.
 - For details about data monitoring APIs of msServiceProfiler Trace, see "msServiceProfiler API Reference (C++) \>  [Trace Data Monitoring](../cpp_api/trace_data_monitoring/README.md)".
-- For details about MindIE Motor, see [MindIE Motor Developer Guide](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/README.md).
+- For details about MindIE Motor, see [MindIE Motor Developer Guide](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/README.md).
 
 ## Supported Products<a name="EN-US_TOPIC_0000002489576470"></a>
 
@@ -49,7 +49,7 @@ It collects data from the MindIE Motor service, including request response time,
 
 2. Install [msServiceProfiler](../install_guide/msserviceprofiler_install_guide.md).
 
-3. Install and configure MindIE and ensure that MindIE Motor can run properly. For details, see [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md).
+3. Install and configure MindIE and ensure that MindIE Motor can run properly. For details, see [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md).
 
 4. The Ascend environment where the MindIE Motor service resides must have a stable network connection to the OTLP collector (such as Jaeger).
 
@@ -331,5 +331,5 @@ The fields are described as follows.
 |Field|Description|
 |--|--|
 |tags[key=error]|Specifies whether an error occurs (this field is present only when a request error occurs). The value is of the Boolean type, for example, `true` when a request error occurs. This field is omitted when the request succeeds.|
-|tags[key=otel.status_code]|OpenTelemetry status code. The value is a string, for example, `OK` when the request succeeds, or `ERROR` when the request fails.|
+|`tags[key=otel.status_code]`|OpenTelemetry status code. The value is a string, for example, `OK` when the request succeeds, or `ERROR` when the request fails.|
 |tags[key=otel.status_description]|Detailed error description (this field is present only when a request error occurs). The value is a string, for example: `{"error":"Request param contains not messages or messages null","error_type":"Input Validation Error"}`.|

@@ -12,13 +12,13 @@ msServiceProfiler provides end-to-end performance profiling. It clearly displays
 
 - Install msServiceProfiler before you use it. For details, see [msServiceProfiler Installation Guide](../install_guide/msserviceprofiler_install_guide.md).
 - Ensure that the corresponding service framework has been installed and its availability has been verified (the service starts successfully, and can process an inference request using official example scripts or APIs).
-  - **MindIE Motor**: Install and configure MindIE as described in [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md) and ensure that the MindIE Motor service can start successfully and complete a sample inference request.
+  - **MindIE Motor**: Install and configure MindIE as described in [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md) and ensure that the MindIE Motor service can start successfully and complete a sample inference request.
   - **vLLM-Ascend**: See [vLLM Service Profiler User Guide](../user_guide/vLLM_service_oriented_performance_collection_tool.md) and the official vLLM-Ascend installation document to set up the environment and verify that the vLLM service can provide inference APIs for external systems.
   - **SGLang**: See [SGLang Service Profiler User Guide](../user_guide/SGLang_service_oriented_performance_collection_tool.md) and the official SGLang installation document to set up the environment and verify that the SGLang service can provide inference APIs for external systems.
 
 ## Procedure <a name="section166491954201410"></a>
 
-> msServiceProfiler supports multiple serving inference frameworks, including MindIE Motor, vLLM-Ascend, and SGLang.
+> msServiceProfiler supports multiple inference serving frameworks, including MindIE Motor, vLLM-Ascend, and SGLang.
 
 ### 1. Configure Environment Variables<a name="li104932444507"></a>
 
@@ -46,7 +46,7 @@ The steps for starting a service vary by framework. However, for msServiceProfil
 
 #### 2.1 MindIE Motor
 
-Start the inference service as described in the [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md). If `SERVICE_PROF_CONFIG_PATH` is correctly configured, logs prefixed with `[msservice_profiler]` will be output before the service deployment completes, indicating that msServiceProfiler has been initialized. Example:
+Start the inference service as described in the [MindIE Motor Image Installation](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/maintenance/build_motor_image_from_vllm_ascend.md). If `SERVICE_PROF_CONFIG_PATH` is correctly configured, logs prefixed with `[msservice_profiler]` will be output before the service deployment completes, indicating that msServiceProfiler has been initialized. Example:
 
 ```ColdFusion
 [msservice_profiler] [PID:225] [INFO] [ParseEnable:179] profile enable_: false
@@ -74,7 +74,7 @@ vllm serve Qwen/Qwen2.5-0.5B-Instruct &
 
 #### 2.3 SGLang
 
-### 1. Preparing for Collection
+##### 2.3.1 Preparing for Collection
 
 For first-time integration, you need to integrate msServiceProfiler into the SGLang serving startup entry point. After that, start the service as usual.
 
@@ -118,7 +118,7 @@ except ImportError:
     pass
 ```
 
-### 2. Setting Environment Variables and Starting the Service
+##### 2.3.2 Setting Environment Variables and Starting the Service
 
 - `SERVICE_PROF_CONFIG_PATH`: specifies the path to the profiling configuration file. If the file does not exist, it is automatically generated.
 - `PROFILING_SYMBOLS_PATH`: specifies the path of the symbol configuration file (optional; if it is not set, the file ms_service_profiler/patcher/sglang/config/service_profiling_symbols.yaml under this project directory is read by default)
@@ -202,12 +202,12 @@ Similarly, the tool generates the original profile data of the inference service
 > or equivalently:
 >
 > ```bash
-> python -m ms_service_profiler.parse --input-path=$PWD
+> python3 -m ms_service_profiler.parse --input-path=$PWD
 > ```
 
 #### 4.2 Tuning Analysis
 
-The parsed profile data is available in `.db`, `.csv`, and `.json` formats. You can perform quick analysis from different dimensions (such as requests and scheduling) using the CSV files, or import the `.db` or `.json` files into MindStudio Insight for visualization. For detailed instructions and analysis explanations, see the section "[Serving Tuning](https://gitcode.com/Ascend/msinsight/blob/master/docs/en/user_guide/service_optimization.md)" in the [MindStudio Insight User Guide](https://gitcode.com/Ascend/msinsight/blob/master/docs/en/user_guide/overview.md).
+The parsed profile data is available in `.db`, `.csv`, and `.json` formats. You can perform quick analysis from different dimensions (such as requests and scheduling) using the CSV files, or import the `.db` or `.json` files into MindStudio Insight for visualization. For detailed instructions and analysis explanations, see the section "[Serving Tuning](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/user_guide/service_optimization.md)" in the [MindStudio Insight User Guide](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/user_guide/overview.md).
 
 The following figure shows an example of profile data visualized using MindStudio Insight.
 

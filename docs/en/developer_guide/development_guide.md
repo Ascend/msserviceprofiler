@@ -186,7 +186,7 @@ Check whether the parsing artifacts are generated correctly.
 ls ./output/
 
 # Expected artifacts:
-# - CSV files (request analysis, scheduling analysis, etc.)
+# - CSV files (request analysis and scheduling analysis)
 # - JSON files (trace data)
 # - DB files (database format)
 ```
@@ -258,7 +258,7 @@ MindIE uses intrusive instrumentation for collection, which requires directly ca
 
 **Development Process**:
 
-1. Add collection interface calls (span\_start/span\_end, etc.) at the target code locations.
+1. Add collection interface calls, such as span\_start and span\_end, at the target code locations.
 2. Compile and replace the dynamic library (if C++ code is modified).
 3. Start the service to verify the collection effect.
 
@@ -462,7 +462,7 @@ This chapter describes the modules that need to be added in different developmen
 
 | Development Scenario                   | Module to Be Added       |
 | :--------------------- | :------------ |
-| Adding a new deliverable format (such as xlsx, html, etc.) | Exporter   |
+| Adding a new deliverable format, such as xlsx or html | Exporter   |
 | Adding support for a new data source format  | DataSource |
 | Adding data processing logic        | Plugin      |
 | Adding hook collection for a new framework   | Patcher     |
@@ -533,7 +533,7 @@ class ExporterFactory:
 
 ### 7.3 Adding a Plugin
 
-**Usage Scenario**: When data processing logic needs to be added (such as data filtering, data transformation, data aggregation, etc.).
+**Usage Scenario**: When data processing logic needs to be added, such as data filtering, data transformation, or data aggregation.
 
 Create a new plugin in the `ms_service_profiler/plugins/` directory.
 
@@ -673,7 +673,7 @@ Parsed deliverable formats are as follows.
 
 | Format | Description | Purpose |
 | :--- | :------ | :------------------- |
-| CSV | Tabular data | Request analysis, scheduling analysis, etc. |
+| CSV | Tabular data | Request analysis and scheduling analysis |
 | JSON | Trace data | Visualization |
 | DB | Database format | MindStudio Insight import |
 
@@ -838,4 +838,4 @@ A: Check whether the log contains output similar to the following:
 - [Trace Data Monitoring Tool](../user_guide/msserviceprofiler_trace_data_monitoring_instruct.md)
 - [Serving Auto-tuning Tool](../user_guide/serviceparam_optimizer_instruct.md)
 - [Serving Expert Advice Tool](../user_guide/service_profiling_advisor_instruct.md)
-- [Contribution Guide](https://gitcode.com/Ascend/msserviceprofiler/blob/master/CONTRIBUTING.md)
+- [Contribution Guide](../../../CONTRIBUTING.md)

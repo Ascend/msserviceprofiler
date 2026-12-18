@@ -306,7 +306,7 @@ In the same-trace-ID case, the differences must explain the main change in the t
 ### 6.3 Common Chain Patterns
 
 - The scheduler span becomes longer while the model span is unchanged: the scheduler itself has become slower.
-- The scheduler span is not longer, but the gap from the request to the model in the same trace or Perfetto timeline becomes longer: the request is queueing, synchronizing, or waiting for resources.
+- The scheduler span does not become longer, but the gap from the request to the model in the same trace or Perfetto timeline becomes longer: the request is queueing, synchronizing, or waiting for resources.
 - `vllm.model.execute` becomes longer and `vllm_ascend.model_runner.execute` becomes longer at the same time: the duration has moved into the ModelRunner execution phase.
 - `vllm.model.execute` becomes longer while the ModelRunner span is unchanged: the duration is outside the executor; check IPC, synchronization, and data preparation.
 - The output span becomes longer while the model span is unchanged: output processing forms a long tail.
@@ -417,7 +417,7 @@ If any of the following occurs, repair the observability chain before performing
 | A counter resets to zero after a process restart | Use `rate()` or `increase()`, and break the results down by instance and process |
 | A histogram does not have `_bucket` | Quantiles cannot be calculated; use `_sum/_count` to calculate the average instead |
 | A trace has only 1 or 2 spans | Check context propagation, span links, the OTLP configuration, and hook matches |
-| The span time order is abnormal | Unify the node clocks and check the time zone; cross-node gap intervals must not be used directly for attribution |
+| The span time order is abnormal | Node clocks are consistent, and the time zone is checked; cross-node gap intervals must not be used directly for attribution |
 | The Metrics and trace times are inconsistent | Record the abnormal window with the same time zone and absolute time |
 | The abnormal and normal traces have different request scales | Select control data with the same token scale, batch, and phase again |
 
@@ -426,7 +426,7 @@ If any of the following occurs, repair the observability chain before performing
 ### 10.1 Collection Overhead
 
 - Use only a limited set of labels for metrics. Do not use request IDs, full URLs, prompts, or arbitrary user input as metric labels.
-- Set the Tracing sampling rate according to the diagnosis objective. Use full sampling only in a controlled load test window, and restore the production sampling policy after the diagnosis.
+- Set the Tracing sampling rate according to the diagnosis objective. Use 100% sampling only in a controlled load test window, and restore the production sampling policy after the diagnosis.
 - When Profiling and Tracing are enabled at the same time, measure the collection overhead under a fixed load first, and then interpret the service performance data.
 
 ### 10.2 Data Security

@@ -347,7 +347,7 @@ Use traces for request-level performance attribution only after all of the follo
 | Data endpoint | Search for the service in Jaeger | The target service exists and there are traces in the load test window | Check the OTLP address, port 4318, and the container network |
 | Hook spans | Search for the target operations | The target scheduler, model, or output spans appear | Check whether the current version matches the YAML symbols, and check the hook logs |
 | Request association | Check the parent-child relationship, trace ID, links, and `request.ids` | At least one association method holds | Stop request-level attribution and switch to Metrics, Perfetto, or Profiling |
-| Consistent time | Compare the Metrics and span times | The time zone and the anomaly start and end times are consistent | Unify the time zone and synchronize the node clocks |
+| Consistent time | Compare the Metrics and span times | The time zone and the anomaly start and end times are consistent | The time zone is consistent, and the node clocks are synchronized |
 
 When the request association check does not pass, the hook spans can still be used for operation-level duration statistics, but they cannot prove that a certain scheduler, model, or output span belongs to the target request.
 

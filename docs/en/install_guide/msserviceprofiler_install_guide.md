@@ -14,11 +14,11 @@ If you need to upgrade this tool separately or use the latest version, you can i
 
 ### 2.1 Online Installation
 
-If your device can access the Internet, you can download and install the tool automatically with a single command. Go to the MindStudio [download](https://www.hiascend.com/developer/software/mindstudio/download) page on the Ascend community, select the corresponding CANN version, and choose **Online installation** as the installation method; the system will guide you through the remaining steps.
+If your device can access the Internet, you can download and install the tool automatically with a single command. Go to the MindStudio [download](https://www.hiascend.com/en-sg/developer/software/mindstudio/download) page on the Ascend community, select the corresponding CANN version, and choose **Online installation** as the installation method; the system will guide you through the remaining steps.
 
 ### 2.2 Offline Installation
 
-For devices on an enterprise intranet or in other environments without external network access, first download the complete offline installation package on a machine with network access, then transfer it to the target device for installation. Go to the MindStudio [download](https://www.hiascend.com/developer/software/mindstudio/download) page on the Ascend community, select the corresponding CANN version, and choose **Offline installation** as the installation method to obtain the package and the installation instructions.
+For devices on an enterprise intranet or in other environments without external network access, first download the complete offline installation package on a machine with network access, then transfer it to the target device for installation. Go to the MindStudio [download](https://www.hiascend.com/en-sg/developer/software/mindstudio/download) page on the Ascend community, select the corresponding CANN version, and choose **Offline installation** as the installation method to obtain the package and the installation instructions.
 
 ### 2.3 Source Installation
 
@@ -28,8 +28,8 @@ To use the features of the latest code, or to modify the source code to enhance 
 
 Source code compilation uses the standard MindStudio build environment.
 
-- For daily development or when using a released image, see [MindStudio Tool Development Environment Setup Guide](https://gitcode.com/Ascend/msot/blob/master/docs/en/common/dev_env_setup.md).
-- When you need to reproduce the environment from a base OS, or to run source build verification or unit test verification, you must see [MindStudio Unified Build Image Creation Guide](https://gitcode.com/Ascend/msot/blob/master/docs/en/common/docker_image_build_guide.md) and build the environment image on site from the openEuler base image.
+- For daily development or when using a released image, see [MindStudio Tool Development Environment Setup Guide](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/common/dev_env_setup.md).
+- When you need to reproduce the environment from a base OS, or to run source build verification or unit test verification, you must see [MindStudio Unified Build Image Creation Guide](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/common/docker_image_build_guide.md) and build the environment image on site from the openEuler base image.
 
 The source compilation and unit test commands later in this document are all executed in the container of the specified image above or of the on-site built environment image. The CANN, GCC, and Python versions are subject to the unified image creation guide and are not duplicated in this repository.
 
@@ -39,7 +39,7 @@ After entering the interactive container shell opened by `ctr_in.py`, run the fo
 
 ```bash
 cd ~
-git clone https://gitcode.com/Ascend/msserviceprofiler.git
+git clone https://gitcode.com/Ascend/msserviceprofiler.git -b 26.3.0
 ```
 
 #### 2.3.2 Building
@@ -114,7 +114,7 @@ You can uninstall the tool by following these steps:
 1. Download the script.
 
    ```bash
-   curl -O https://inst.obs.cn-north-4.myhuaweicloud.com/26.2.0/ms_install.py
+   curl -O https://inst.obs.cn-north-4.myhuaweicloud.com/26.3.0/ms_install.py
    ```
 
    >[!NOTE]
@@ -139,4 +139,4 @@ You can uninstall the tool by following these steps:
 ## 5. Upgrade
 
 Upgrading means "uninstall first, then install." Simply run the installation command, and the tool will automatically uninstall the old version and guide you through the overwrite installation.
-You can check the version information of the current environment by running the `pip list | grep ms_service_profiler` command, and then select the version you want to upgrade to. When upgrading, pay attention to the version compatibility. For details, see [Release Notes](https://gitcode.com/Ascend/release-management/blob/master/MindStudio/26.2.0/release_notes.md).
+You can check the version information of the current environment by running the `pip list | grep ms_service_profiler` command, and then select the version you want to upgrade to. When upgrading, pay attention to the version compatibility. For details, see [Release Notes](https://gitcode.com/Ascend/release-management/blob/master/MindStudio/26.3.0/release_notes.md).
