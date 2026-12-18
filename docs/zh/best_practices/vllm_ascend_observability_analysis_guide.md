@@ -455,7 +455,7 @@ Metrics 和 Trace 的关联使用同一异常时间窗口，并优先使用 `req
 
 ## 12. 相关文档
 
-- [vLLM 服务化 Prometheus 数据监测工具使用指南](../user_guide/vLLM_metrics_tool_instruct.md)
+- 《[vLLM服务化Prometheus数据监测工具使用指南](../../../ms_service_metric/README.md)》
 - [vLLM Hook Tracing使用指南](../user_guide/vLLM_hook_tracing_instruct.md)
 - [vLLM 服务化性能采集工具使用指南](../user_guide/vLLM_service_oriented_performance_collection_tool.md)
 - [msServiceProfiler 典型案例](../best_practices/README.md)

@@ -453,8 +453,7 @@ flowchart LR
 附录
 
 - 参考资料链接
-  - `ms_service_metric/README.md`
-  - `docs/zh/vLLM_metrics_tool_instruct.md`
+  - 《[ms_service_metric使用指南](../../ms_service_metric/README.md)》
   - `ms_service_metric/ms_service_metric/adapters/vllm/config/v1_metrics.yaml`
   - `ms_service_metric/ms_service_metric/adapters/vllm/handlers/metric_handlers.py`
 - 术语表
