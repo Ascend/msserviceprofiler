@@ -38,6 +38,9 @@ except ImportError:
 from ms_service_profiler import Profiler, Level
 from ms_service_profiler.patcher.core.module_hook import patcher
 
+_DECODE_ITER_BY_RID = {}
+_SCHEDULED_BATCH_TRACE_INFO = {}
+
 
 def prof_get_batch_rids(batch):
     return [str(req.rid) for req in batch.reqs]
@@ -69,12 +72,15 @@ def prof_kvcache_info(scheduler, name="allocate"):
         pool_stats = pool_stats_observer.get_pool_stats()
         full_available_size = pool_stats.full_available_size
         full_evictable_size = pool_stats.full_evictable_size
+        full_capacity = getattr(pool_stats, "full_capacity", None)
         prof = (
             Profiler(Level.INFO)
             .domain("KVCache")
             .metric("FreeBlocks", full_available_size)
             .metric("fullEvictableSize", full_evictable_size)
         )
+        if full_capacity is not None:
+            prof.metric("TotalBlocks", full_capacity)
         if getattr(pool_stats, "is_hybrid_swa", False):
             prof.metric("swaAvailableSize", pool_stats.swa_available_size).metric(
                 "swaEvictableSize", pool_stats.swa_evictable_size
@@ -179,23 +185,64 @@ def request_dispatcher(original_func, this, recv_req, *args, **kwargs):
 def get_next_batch_to_run(original_func, this, *args, **kwargs):
     prof = Profiler(Level.INFO).domain("Schedule").span_start("batchFrameworkProcessing")
 
-    batch = original_func(this, *args, **kwargs)
+    batch_plan = original_func(this, *args, **kwargs)
+    batch = getattr(batch_plan, "batch_to_run", batch_plan)
 
     if batch:
         prof_kvcache_info(this, "allocate")
-        prof.attr("batch_type", get_batch_type(batch)).res(prof_get_batch_rids(batch))
+        trace_info = prof_get_batch_trace_info(batch, advance_decode_iter=True)
+        _SCHEDULED_BATCH_TRACE_INFO[id(batch)] = trace_info
+        prof.attr("batch_type", get_batch_type(batch)).res(trace_info)
         prof.span_end()
 
-    return batch
+    return batch_plan
+
+
+def prof_get_batch_trace_info(batch, advance_decode_iter=False):
+    """Return per-request batch metadata used by the batch exporter."""
+    forward_mode = getattr(batch, "forward_mode", None)
+    is_prefill = bool(forward_mode and forward_mode.is_extend())
+    trace_info = []
+    for req in getattr(batch, "reqs", ()) or ():
+        rid = getattr(req, "rid", None)
+        if rid is None:
+            continue
+        if is_prefill:
+            scheduled_tokens = getattr(req, "extend_input_len", None)
+            if scheduled_tokens is None:
+                scheduled_tokens = getattr(req, "extend_len", None)
+            if scheduled_tokens is None:
+                scheduled_tokens = len(getattr(req, "origin_input_ids", ()) or ())
+            req_type = 0
+            iter_num = 0
+        else:
+            scheduled_tokens, req_type = 1, 1
+            if advance_decode_iter:
+                iter_num = _DECODE_ITER_BY_RID.get(str(rid), 0) + 1
+                _DECODE_ITER_BY_RID[str(rid)] = iter_num
+            else:
+                iter_num = _DECODE_ITER_BY_RID.get(str(rid), 1)
+        trace_info.append(
+            {
+                "rid": str(rid),
+                "type": req_type,
+                "iter": iter_num,
+                "num_scheduled_tokens": int(scheduled_tokens or 0),
+            }
+        )
+    return trace_info
 
 
 @patcher(("sglang.srt.managers.scheduler", "Scheduler.run_batch"), min_version="0.5.4")
 def run_batch(original_func, this, batch, *args, **kwargs):
+    trace_info = _SCHEDULED_BATCH_TRACE_INFO.pop(id(batch), None)
+    if trace_info is None:
+        trace_info = prof_get_batch_trace_info(batch)
     prof = (
         Profiler(Level.INFO)
         .domain("ModelExecute")
         .span_start("modelExec")
-        .res(prof_get_batch_rids(batch))
+        .res(trace_info)
         .attr("batch_type", get_batch_type(batch))
     )
 
@@ -259,9 +306,10 @@ def add_request_to_queue(original_func, this, req, *args, **kwargs):
 
 @patcher(("sglang.srt.managers.scheduler", "Scheduler.get_new_batch_prefill"), min_version="0.5.4")
 def get_new_batch_prefill(original_func, this, *args, **kwargs):
-    new_batch = original_func(this, *args, **kwargs)
+    batch_plan = original_func(this, *args, **kwargs)
+    new_batch = getattr(batch_plan, "batch_to_run", batch_plan)
     if new_batch is None:
-        return new_batch
+        return batch_plan
 
     Profiler(Level.INFO).domain("Schedule").metric("QueueSize", len(this.waiting_queue)).metric_scope(
         "QueueName", "WAITING"
@@ -270,7 +318,7 @@ def get_new_batch_prefill(original_func, this, *args, **kwargs):
     for req in new_batch.reqs:
         Profiler(Level.INFO).domain("Schedule").res(str(req.rid)).metric_scope("QueueName", "WAITING").event("Dequeue")
 
-    return new_batch
+    return batch_plan
 
 
 @patcher(("sglang.srt.managers.schedule_batch", "Req.init_next_round_input"), min_version="0.5.4")
@@ -278,10 +326,11 @@ def init_next_round_input(original_func, this, *args, **kwargs):
     ret = original_func(this, *args, **kwargs)
 
     # origin_input_ids 当前版本为 List[int]，用 bool() 兼容 list/int 两种类型
-    if this.origin_input_ids:
-        Profiler(Level.INFO).domain("HitCache").metric(
-            "hitRate", str(len(this.prefix_indices) / len(this.origin_input_ids))
-        ).res(str(this.rid)).event("HitCache")
+    origin_input_ids = getattr(this, "origin_input_ids", None)
+    prefix_len = getattr(this, "prefix_len", None)
+    if origin_input_ids and prefix_len is not None:
+        hit_rate = prefix_len / len(origin_input_ids)
+        Profiler(Level.INFO).domain("Request").metric("hitCache", hit_rate).res(str(this.rid)).event("CacheHitRate")
 
     return ret
 
@@ -294,13 +343,15 @@ def init_next_round_input(original_func, this, *args, **kwargs):
     min_version="0.5.4",
 )
 def process_batch_result_prefill(original_func, this, batch, *args, **kwargs):
-    if this.is_generation:
+    if getattr(this, "is_generation", False):
         for req in batch.reqs:
-            if this.enable_overlap and req.is_retracted and len(req.output_ids) > 0:
+            if getattr(this, "enable_overlap", False) and req.is_retracted and len(req.output_ids) > 0:
                 continue
 
             not_finished = (
-                getattr(this, "is_mixed_chunk", False) and this.enable_overlap and (req.finished() or req.is_retracted)
+                getattr(this, "is_mixed_chunk", False)
+                and getattr(this, "enable_overlap", False)
+                and (req.finished() or req.is_retracted)
             )
             if not_finished:
                 continue
@@ -308,10 +359,11 @@ def process_batch_result_prefill(original_func, this, batch, *args, **kwargs):
             if req.is_retracted:
                 continue
 
-            if req.is_chunked <= 0 and req.finished():
+            if getattr(req, "is_chunked", 0) <= 0:
                 Profiler(Level.INFO).domain("Request").res(str(req.rid)).metric(
                     "recvTokenSize", len(req.origin_input_ids)
-                ).metric("replyTokenSize", len(req.output_ids)).event("PrefillEnd")
+                ).event("PrefillEnd")
+                Profiler(Level.INFO).domain("Request").res(str(req.rid)).event("decode")
 
     ret = original_func(this, batch, *args, **kwargs)
 
@@ -330,7 +382,7 @@ def process_batch_result_prefill(original_func, this, batch, *args, **kwargs):
 def process_batch_result_decode(original_func, this, batch, *args, **kwargs):
     prof_list = []
     for req in batch.reqs:
-        if this.enable_overlap and (req.finished() or req.is_retracted):
+        if getattr(this, "enable_overlap", False) and (req.finished() or req.is_retracted):
             prof_list.append(None)
         elif req.is_retracted:
             prof_list.append(None)

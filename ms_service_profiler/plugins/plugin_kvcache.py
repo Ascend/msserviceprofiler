@@ -67,8 +67,14 @@ class PluginKVCacheMetrics(PluginBase):
     @classmethod
     def _ensure_required_columns_exist(cls, tx_data_df):
         """确保所需列存在"""
-        required_columns = ['total_blocks', 'used_blocks', 'free_blocks',
-                            'blocks_allocated', 'blocks_freed', 'kvcache_usage_rate']
+        required_columns = [
+            'total_blocks',
+            'used_blocks',
+            'free_blocks',
+            'blocks_allocated',
+            'blocks_freed',
+            'kvcache_usage_rate',
+        ]
 
         for col in required_columns:
             if col not in tx_data_df.columns:
@@ -143,7 +149,7 @@ class PluginKVCacheMetrics(PluginBase):
                 # 计算 used_blocks
                 metrics_df.loc[valid_mask, 'used_blocks'] = (
                     metrics_df.loc[valid_mask, 'total_blocks'] - converted_values_int[valid_mask]
-                )
+                ).clip(lower=0)
 
         # 处理 FreeBlocks= 字段（作为备选，且只在 FreeBlocksAfter= 无效时使用）
         if 'FreeBlocks=' in kvcache_data.columns:
@@ -151,7 +157,7 @@ class PluginKVCacheMetrics(PluginBase):
             # 使用pd.to_numeric进行安全转换
             converted_values = pd.to_numeric(free_blocks_series, errors='coerce')
             # 只有当 free_blocks 当前为 0 (即 FreeBlocksAfter= 未设置) 且 FreeBlocks= 有效时才更新
-            free_blocks_is_zero = (metrics_df['free_blocks'] == 0)
+            free_blocks_is_zero = metrics_df['free_blocks'] == 0
             free_blocks_valid = converted_values.notna()
             mask = free_blocks_is_zero & free_blocks_valid
             if mask.any():
@@ -160,8 +166,7 @@ class PluginKVCacheMetrics(PluginBase):
                 # 计算 used_blocks
                 metrics_df.loc[mask, 'used_blocks'] = (
                     metrics_df.loc[mask, 'total_blocks'] - converted_values_int[mask]
-                )
-
+                ).clip(lower=0)
 
     @classmethod
     def _calculate_block_changes_vectorized(cls, kvcache_data, metrics_df):
@@ -176,7 +181,7 @@ class PluginKVCacheMetrics(PluginBase):
             free_after_converted = pd.to_numeric(free_after_series, errors='coerce')
 
             # 检查转换后的有效性
-            valid_mask = (free_before_converted.notna() & free_after_converted.notna())
+            valid_mask = free_before_converted.notna() & free_after_converted.notna()
             if valid_mask.any():
                 free_before_int = free_before_converted.astype(int)
                 free_after_int = free_after_converted.astype(int)
@@ -234,7 +239,7 @@ class PluginKVCacheMetrics(PluginBase):
         if 'UsagePercent=' in kvcache_data.columns:
             no_usage_mask = kvcache_data['UsagePercent='].isna() | kvcache_data['UsagePercent='].isnull()
         else:
-            no_usage_mask = pd.Series(True, index=kvcache_data.index) # 如果列不存在，则全部为 True
+            no_usage_mask = pd.Series(True, index=kvcache_data.index)  # 如果列不存在，则全部为 True
 
         if no_usage_mask.any():
             # 避免除零错误
@@ -242,6 +247,10 @@ class PluginKVCacheMetrics(PluginBase):
             used_blocks = metrics_df.loc[no_usage_mask, 'used_blocks']
 
             total_blocks_safe = total_blocks.where(total_blocks > 0, 1)
-            calculated_rate = used_blocks / total_blocks_safe
+            calculated_rate = (used_blocks / total_blocks_safe).clip(lower=0, upper=1)
             # 更新这些行的使用率
             metrics_df.loc[no_usage_mask, 'kvcache_usage_rate'] = calculated_rate
+
+        # Counters from different SGLang allocator layouts can briefly exceed
+        # the reported capacity. Keep exported usage ratios within valid bounds.
+        metrics_df['kvcache_usage_rate'] = metrics_df['kvcache_usage_rate'].clip(lower=0, upper=1)

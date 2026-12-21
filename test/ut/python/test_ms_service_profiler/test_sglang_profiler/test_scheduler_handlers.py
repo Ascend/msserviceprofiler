@@ -109,9 +109,7 @@ class TestSchedulerHandlers:
         """测试获取批处理（有批处理的情况）"""
         mock_original = Mock()
         mock_req = MockReq(rid=300)
-        mock_batch = MockBatch(
-            reqs=[mock_req], forward_mode=MockForwardMode(is_decode=True)
-        )
+        mock_batch = MockBatch(reqs=[mock_req], forward_mode=MockForwardMode(is_decode=True))
         mock_original.return_value = mock_batch
 
         mock_scheduler = Mock()
@@ -134,9 +132,7 @@ class TestSchedulerHandlers:
         """测试批处理执行"""
         mock_original = Mock(return_value="exec_result")
         mock_req = MockReq(rid=400)
-        mock_batch = MockBatch(
-            reqs=[mock_req], forward_mode=MockForwardMode(is_extend=True)
-        )
+        mock_batch = MockBatch(reqs=[mock_req], forward_mode=MockForwardMode(is_extend=True))
 
         result = scheduler_handlers.run_batch(mock_original, Mock(), mock_batch)
 
@@ -154,9 +150,7 @@ class TestSchedulerHandlers:
         mock_scheduler._abort_on_queued_limit.return_value = False
         mock_scheduler.waiting_queue = [1, 2, 3]
 
-        result = scheduler_handlers.add_request_to_queue(
-            mock_original, mock_scheduler, mock_req, False
-        )
+        result = scheduler_handlers.add_request_to_queue(mock_original, mock_scheduler, mock_req, False)
 
         assert result == "queued"
         assert len(scheduler_handlers.Profiler.instance_calls) > 0
@@ -180,9 +174,7 @@ class TestSchedulerHandlers:
         mock_scheduler.is_hybrid_swa = None
         mock_scheduler._get_token_info.return_value = (1, 2, 3, 4)
 
-        result = scheduler_handlers.process_batch_result_prefill(
-            mock_original, mock_scheduler, mock_batch
-        )
+        result = scheduler_handlers.process_batch_result_prefill(mock_original, mock_scheduler, mock_batch)
 
         assert result == "prefill_done"
         prof_calls = scheduler_handlers.Profiler.instance_calls[0]
@@ -206,27 +198,63 @@ class TestSchedulerHandlers:
         mock_scheduler.is_hybrid_swa = None
         mock_scheduler._get_token_info.return_value = (1, 2, 3, 4)
 
-        result = scheduler_handlers.process_batch_result_decode(
-            mock_original, mock_scheduler, mock_batch
-        )
+        result = scheduler_handlers.process_batch_result_decode(mock_original, mock_scheduler, mock_batch)
 
         assert result == "decode_done"
         prof_calls = scheduler_handlers.Profiler.instance_calls[0]
         assert any("DecodeEnd" in str(call) for call in prof_calls)
+
+    def test_decode_result_processing_without_legacy_enable_overlap(self):
+        from types import SimpleNamespace
+
+        mock_original = Mock(return_value="decode_done")
+        mock_req = MockReq(
+            rid=701,
+            finished=True,
+            is_retracted=False,
+            origin_input_ids=[1, 2],
+            output_ids=[3],
+        )
+        mock_batch = MockBatch(reqs=[mock_req])
+
+        result = scheduler_handlers.process_batch_result_decode(mock_original, SimpleNamespace(), mock_batch)
+
+        assert result == "decode_done"
+        assert mock_original.called
 
     def test_cache_hit_rate_calculation(self):
         """测试缓存命中率计算"""
         mock_original = Mock(return_value="next_round")
         mock_req = Mock()
         mock_req.origin_input_ids = [1, 2, 3, 4, 5]
-        mock_req.prefix_indices = [0, 1, 2]
+        mock_req.prefix_len = 3
         mock_req.rid = 800
 
         result = scheduler_handlers.init_next_round_input(mock_original, mock_req)
 
         assert result == "next_round"
         prof_calls = scheduler_handlers.Profiler.instance_calls[-1]
-        assert any("hitRate" in str(call) for call in prof_calls)
+        assert any("hitCache" in str(call) for call in prof_calls)
+        assert any("CacheHitRate" in str(call) for call in prof_calls)
+
+    def test_get_next_batch_unwraps_next_batch_plan(self):
+        """New SGLang releases return NextBatchPlan around the scheduled batch."""
+        mock_req = MockReq(rid=901)
+        mock_batch = MockBatch(reqs=[mock_req], forward_mode=MockForwardMode(is_decode=True))
+        plan = Mock(batch_to_run=mock_batch, running_batch=MockBatch(reqs=[]))
+        mock_original = Mock(return_value=plan)
+        mock_scheduler = Mock()
+        mock_scheduler.is_hybrid = False
+        mock_scheduler.is_hybrid_swa = None
+        mock_scheduler._get_token_info.return_value = (1, 2, 3, 4)
+
+        result = scheduler_handlers.get_next_batch_to_run(mock_original, mock_scheduler)
+
+        assert result is plan
+        prof_calls = [call for calls in scheduler_handlers.Profiler.instance_calls for call in calls]
+        assert any("batchFrameworkProcessing" in str(call) for call in prof_calls)
+        assert any("num_scheduled_tokens" in str(call) for call in prof_calls)
+        assert any("'iter': 1" in str(call) for call in prof_calls)
 
     def test_batch_prefill_extraction(self):
         """测试批处理预填充提取"""
@@ -243,6 +271,18 @@ class TestSchedulerHandlers:
         assert result == mock_batch
         prof_calls = scheduler_handlers.Profiler.instance_calls[-1]
         assert any("Dequeue" in str(call) for call in prof_calls)
+
+    def test_batch_prefill_unwraps_next_batch_plan(self):
+        mock_req = MockReq(rid=902)
+        mock_batch = MockBatch(reqs=[mock_req])
+        plan = Mock(batch_to_run=mock_batch, running_batch=MockBatch(reqs=[]))
+        mock_original = Mock(return_value=plan)
+        mock_scheduler = Mock(waiting_queue=[])
+
+        result = scheduler_handlers.get_new_batch_prefill(mock_original, mock_scheduler)
+
+        assert result is plan
+        assert any("Dequeue" in str(call) for call in scheduler_handlers.Profiler.instance_calls[-1])
 
 
 class TestKVCMetrics:
